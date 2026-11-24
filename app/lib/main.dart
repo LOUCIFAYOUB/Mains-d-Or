@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'core/config/supabase_config.dart';
+import 'core/router/app_router.dart';
+import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,20 +20,11 @@ class MainDorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: "Main d'Or",
+    return MaterialApp.router(
+      title: "Mains d'Or",
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text("Main d'Or"),
-        ),
-        body: const Center(
-          child: Text(
-            "Supabase initialized!",
-            style: TextStyle(fontSize: 22),
-          ),
-        ),
-      ),
+      theme: AppTheme.light(),
+      routerConfig: appRouter,
     );
   }
 }
