@@ -1,0 +1,82 @@
+table_name,ordinal_position,column_name,data_type,udt_name,is_nullable,column_default,is_identity,identity_generation
+adresse,1,id,bigint,int8,NO,null,YES,ALWAYS
+adresse,2,client_id,uuid,uuid,NO,null,NO,null
+adresse,3,libelle,text,text,NO,null,NO,null
+adresse,4,nom_destinataire,text,text,NO,null,NO,null
+adresse,5,rue,text,text,NO,null,NO,null
+adresse,6,ville,text,text,NO,null,NO,null
+adresse,7,code_postal,text,text,YES,null,NO,null
+adresse,8,pays,text,text,NO,'Maroc'::text,NO,null
+adresse,9,telephone,text,text,NO,null,NO,null
+adresse,10,created_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+adresse,11,updated_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+avis,1,id,bigint,int8,NO,null,YES,ALWAYS
+avis,2,client_id,uuid,uuid,NO,null,NO,null
+avis,3,produit_id,bigint,int8,NO,null,NO,null
+avis,4,note,integer,int4,NO,null,NO,null
+avis,5,commentaire,text,text,YES,null,NO,null
+avis,6,created_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+avis,7,updated_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+boutique,1,id,bigint,int8,NO,null,YES,ALWAYS
+boutique,2,artisan_id,uuid,uuid,NO,null,NO,null
+boutique,3,nom,text,text,NO,null,NO,null
+boutique,4,description,text,text,YES,null,NO,null
+boutique,5,ville,text,text,NO,null,NO,null
+boutique,6,logo_url,text,text,YES,null,NO,null
+boutique,7,image_url,text,text,YES,null,NO,null
+boutique,8,statut,text,text,NO,'en_attente'::text,NO,null
+boutique,9,created_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+boutique,10,updated_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+categorie,1,id,bigint,int8,NO,null,YES,ALWAYS
+categorie,2,nom,text,text,NO,null,NO,null
+categorie,3,description,text,text,YES,null,NO,null
+categorie,4,image_url,text,text,YES,null,NO,null
+categorie,5,created_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+commande,1,id,bigint,int8,NO,null,YES,ALWAYS
+commande,2,client_id,uuid,uuid,NO,null,NO,null
+commande,3,boutique_id,bigint,int8,NO,null,NO,null
+commande,4,montant_total,numeric,numeric,NO,null,NO,null
+commande,5,statut,text,text,NO,'en_attente'::text,NO,null
+commande,6,adresse_livraison,jsonb,jsonb,NO,null,NO,null
+commande,7,created_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+commande,8,updated_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+ligne_commande,1,id,bigint,int8,NO,null,YES,ALWAYS
+ligne_commande,2,commande_id,bigint,int8,NO,null,NO,null
+ligne_commande,3,produit_id,bigint,int8,NO,null,NO,null
+ligne_commande,4,nom_produit,text,text,NO,null,NO,null
+ligne_commande,5,quantite,integer,int4,NO,null,NO,null
+ligne_commande,6,prix_unitaire,numeric,numeric,NO,null,NO,null
+ligne_commande,7,created_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+ligne_panier,1,id,bigint,int8,NO,null,YES,ALWAYS
+ligne_panier,2,panier_id,bigint,int8,NO,null,NO,null
+ligne_panier,3,produit_id,bigint,int8,NO,null,NO,null
+ligne_panier,4,quantite,integer,int4,NO,1,NO,null
+ligne_panier,5,created_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+ligne_panier,6,updated_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+notification,1,id,bigint,int8,NO,null,YES,ALWAYS
+notification,2,utilisateur_id,uuid,uuid,NO,null,NO,null
+notification,3,titre,text,text,NO,null,NO,null
+notification,4,message,text,text,NO,null,NO,null
+notification,5,type,text,text,NO,null,NO,null
+notification,6,reference_id,bigint,int8,YES,null,NO,null
+notification,7,est_lue,boolean,bool,NO,false,NO,null
+notification,8,created_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+panier,1,id,bigint,int8,NO,null,YES,ALWAYS
+panier,2,client_id,uuid,uuid,NO,null,NO,null
+panier,3,created_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+panier,4,updated_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+produit,1,id,bigint,int8,NO,null,YES,BY DEFAULT
+produit,2,boutique_id,bigint,int8,NO,null,NO,null
+produit,3,categorie_id,bigint,int8,NO,null,NO,null
+produit,4,nom,text,text,NO,null,NO,null
+produit,5,description,text,text,YES,null,NO,null
+produit,6,prix,numeric,numeric,NO,null,NO,null
+produit,7,stock,integer,int4,NO,0,NO,null
+produit,8,image_url,text,text,YES,null,NO,null
+produit,9,created_at,timestamp with time zone,timestamptz,YES,now(),NO,null
+produit,10,actif,boolean,bool,NO,true,NO,null
+produit,11,updated_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+profile,1,id,uuid,uuid,NO,null,NO,null
+profile,2,created_at,timestamp with time zone,timestamptz,NO,now(),NO,null
+profile,3,nom,text,text,NO,null,NO,null
+profile,4,role,text,text,YES,'''client'''::text,NO,null

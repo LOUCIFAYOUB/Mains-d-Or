@@ -1,0 +1,16 @@
+function_name,anon_can_execute,authenticated_can_execute
+ajouter_au_panier,false,true
+changer_statut_commande,false,true
+client_a_achete_produit,false,true
+modifier_quantite_panier,false,true
+supprimer_du_panier,false,true
+traiter_boutique,false,true
+valider_panier,false,true
+handle_new_user,true,true
+update_updated_at,true,true
+notifier_demande_boutique,false,false
+notifier_nouvelle_commande,false,false
+notifier_statut_boutique,false,false
+notifier_statut_commande,false,false
+restaurer_stock_commande_annulee,false,false
+verrouiller_panier,false,false

@@ -1,0 +1,43 @@
+schema_name,table_name,constraint_name,constraint_type,definition
+public,adresse,adresse_client_id_fkey,FOREIGN KEY,FOREIGN KEY (client_id) REFERENCES profile(id)
+public,adresse,adresse_pkey,PRIMARY KEY,PRIMARY KEY (id)
+public,avis,avis_note_check,CHECK,CHECK (((note >= 1) AND (note <= 5)))
+public,avis,avis_client_id_fkey,FOREIGN KEY,FOREIGN KEY (client_id) REFERENCES profile(id)
+public,avis,avis_produit_id_fkey,FOREIGN KEY,FOREIGN KEY (produit_id) REFERENCES produit(id)
+public,avis,avis_pkey,PRIMARY KEY,PRIMARY KEY (id)
+public,avis,avis_client_produit_unique,UNIQUE,"UNIQUE (client_id, produit_id)"
+public,boutique,boutique_statut_check,CHECK,"CHECK ((statut = ANY (ARRAY['en_attente'::text, 'approuvee'::text, 'refusee'::text])))"
+public,boutique,boutique_artisan_id_fkey,FOREIGN KEY,FOREIGN KEY (artisan_id) REFERENCES profile(id)
+public,boutique,boutique_pkey,PRIMARY KEY,PRIMARY KEY (id)
+public,boutique,boutique_artisan_id_key,UNIQUE,UNIQUE (artisan_id)
+public,categorie,categorie_pkey,PRIMARY KEY,PRIMARY KEY (id)
+public,categorie,categorie_nom_key,UNIQUE,UNIQUE (nom)
+public,commande,commande_statut_check,CHECK,"CHECK ((statut = ANY (ARRAY['en_attente'::text, 'confirmee'::text, 'en_preparation'::text, 'expediee'::text, 'livree'::text, 'annulee'::text])))"
+public,commande,commande_montant_total_check,CHECK,CHECK ((montant_total >= (0)::numeric))
+public,commande,commande_boutique_id_fkey,FOREIGN KEY,FOREIGN KEY (boutique_id) REFERENCES boutique(id)
+public,commande,commande_client_id_fkey,FOREIGN KEY,FOREIGN KEY (client_id) REFERENCES profile(id)
+public,commande,commande_pkey,PRIMARY KEY,PRIMARY KEY (id)
+public,ligne_commande,ligne_commande_prix_unitaire_check,CHECK,CHECK ((prix_unitaire > (0)::numeric))
+public,ligne_commande,ligne_commande_quantite_check,CHECK,CHECK ((quantite > 0))
+public,ligne_commande,ligne_commande_commande_id_fkey,FOREIGN KEY,FOREIGN KEY (commande_id) REFERENCES commande(id)
+public,ligne_commande,ligne_commande_produit_id_fkey,FOREIGN KEY,FOREIGN KEY (produit_id) REFERENCES produit(id)
+public,ligne_commande,ligne_commande_pkey,PRIMARY KEY,PRIMARY KEY (id)
+public,ligne_panier,ligne_panier_quantite_check,CHECK,CHECK ((quantite > 0))
+public,ligne_panier,ligne_panier_produit_id_fkey,FOREIGN KEY,FOREIGN KEY (produit_id) REFERENCES produit(id)
+public,ligne_panier,ligne_panier_panier_id_fkey,FOREIGN KEY,FOREIGN KEY (panier_id) REFERENCES panier(id) ON DELETE CASCADE
+public,ligne_panier,ligne_panier_pkey,PRIMARY KEY,PRIMARY KEY (id)
+public,ligne_panier,ligne_panier_panier_id_produit_id_key,UNIQUE,"UNIQUE (panier_id, produit_id)"
+public,notification,notification_type_check,CHECK,"CHECK ((type = ANY (ARRAY['nouvelle_commande'::text, 'statut_commande'::text, 'boutique_approuvee'::text, 'boutique_refusee'::text, 'demande_boutique'::text])))"
+public,notification,notification_utilisateur_id_fkey,FOREIGN KEY,FOREIGN KEY (utilisateur_id) REFERENCES profile(id)
+public,notification,notification_pkey,PRIMARY KEY,PRIMARY KEY (id)
+public,panier,panier_client_id_fkey,FOREIGN KEY,FOREIGN KEY (client_id) REFERENCES profile(id)
+public,panier,panier_pkey,PRIMARY KEY,PRIMARY KEY (id)
+public,panier,panier_client_id_key,UNIQUE,UNIQUE (client_id)
+public,produit,produit_stock_check,CHECK,CHECK ((stock >= 0))
+public,produit,produit_prix_check,CHECK,CHECK ((prix > (0)::numeric))
+public,produit,produit_categorie_id_fkey,FOREIGN KEY,FOREIGN KEY (categorie_id) REFERENCES categorie(id)
+public,produit,produit_boutique_id_fkey,FOREIGN KEY,FOREIGN KEY (boutique_id) REFERENCES boutique(id)
+public,produit,produit_pkey,PRIMARY KEY,PRIMARY KEY (id)
+public,profile,check_role,CHECK,"CHECK ((role = ANY (ARRAY['client'::text, 'artisan'::text, 'admin'::text])))"
+public,profile,profile_id_fkey,FOREIGN KEY,FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE
+public,profile,profile_pkey,PRIMARY KEY,PRIMARY KEY (id)

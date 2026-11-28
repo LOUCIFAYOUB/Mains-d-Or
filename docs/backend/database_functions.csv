@@ -1,0 +1,725 @@
+schema_name,function_name,arguments,return_type,security_definer,definition
+public,ajouter_au_panier,"p_produit_id bigint, p_quantite integer",void,true,"CREATE OR REPLACE FUNCTION public.ajouter_au_panier(p_produit_id bigint, p_quantite integer)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+    v_panier_id BIGINT;
+    v_stock INTEGER;
+    v_quantite_actuelle INTEGER;
+BEGIN
+    -- Vérifier le client
+    IF (SELECT auth.uid()) IS NULL
+       OR NOT EXISTS (
+           SELECT 1
+           FROM public.profile
+           WHERE id = (SELECT auth.uid())
+             AND role = 'client'
+       ) THEN
+        RAISE EXCEPTION 'Accès réservé aux clients';
+    END IF;
+
+    IF p_quantite IS NULL OR p_quantite <= 0 THEN
+        RAISE EXCEPTION 'Quantité invalide';
+    END IF;
+
+    -- Verrouiller le panier AVANT de modifier ses lignes
+    SELECT id INTO v_panier_id
+    FROM public.panier
+    WHERE client_id = (SELECT auth.uid())
+    FOR UPDATE;
+
+    IF v_panier_id IS NULL THEN
+        RAISE EXCEPTION 'Panier introuvable';
+    END IF;
+
+    -- Vérifier le produit
+    SELECT p.stock
+    INTO v_stock
+    FROM public.produit p
+    JOIN public.boutique b ON b.id = p.boutique_id
+    WHERE p.id = p_produit_id
+      AND p.actif = TRUE
+      AND b.statut = 'approuvee';
+
+    IF v_stock IS NULL THEN
+        RAISE EXCEPTION 'Produit indisponible';
+    END IF;
+
+    -- Quantité déjà présente dans le panier
+    SELECT quantite INTO v_quantite_actuelle
+    FROM public.ligne_panier
+    WHERE panier_id = v_panier_id
+      AND produit_id = p_produit_id;
+
+    IF COALESCE(v_quantite_actuelle, 0) + p_quantite > v_stock THEN
+        RAISE EXCEPTION 'Stock insuffisant';
+    END IF;
+
+    -- Ajouter ou augmenter la quantité
+    INSERT INTO public.ligne_panier (
+        panier_id,
+        produit_id,
+        quantite
+    )
+    VALUES (
+        v_panier_id,
+        p_produit_id,
+        p_quantite
+    )
+    ON CONFLICT (panier_id, produit_id)
+    DO UPDATE SET
+        quantite = public.ligne_panier.quantite
+                   + EXCLUDED.quantite;
+END;
+$function$
+"
+public,changer_statut_commande,"p_commande_id bigint, p_nouveau_statut text",void,true,"CREATE OR REPLACE FUNCTION public.changer_statut_commande(p_commande_id bigint, p_nouveau_statut text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+    v_ancien_statut TEXT;
+    v_autorise BOOLEAN;
+BEGIN
+    -- Vérifier que l'utilisateur est connecté
+    IF auth.uid() IS NULL THEN
+        RAISE EXCEPTION 'Utilisateur non connecté';
+    END IF;
+
+    -- Vérifier son rôle et sa relation avec la boutique
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.commande c
+        JOIN public.boutique b ON b.id = c.boutique_id
+        JOIN public.profile p ON p.id = auth.uid()
+        WHERE c.id = p_commande_id
+          AND (
+              p.role = 'admin'
+              OR (
+                  p.role = 'artisan'
+                  AND b.artisan_id = auth.uid()
+              )
+          )
+    )
+    INTO v_autorise;
+
+    IF NOT v_autorise THEN
+        RAISE EXCEPTION 'Modification non autorisée';
+    END IF;
+
+    -- Récupérer et verrouiller la commande
+    SELECT statut
+    INTO v_ancien_statut
+    FROM public.commande
+    WHERE id = p_commande_id
+    FOR UPDATE;
+
+    -- Vérifier les transitions autorisées
+    IF NOT (
+        (v_ancien_statut = 'en_attente'
+            AND p_nouveau_statut IN ('confirmee', 'annulee'))
+        OR
+        (v_ancien_statut = 'confirmee'
+            AND p_nouveau_statut IN ('en_preparation', 'annulee'))
+        OR
+        (v_ancien_statut = 'en_preparation'
+            AND p_nouveau_statut IN ('expediee', 'annulee'))
+        OR
+        (v_ancien_statut = 'expediee'
+            AND p_nouveau_statut = 'livree')
+    ) THEN
+        RAISE EXCEPTION
+            'Transition de statut non autorisée : % vers %',
+            v_ancien_statut,
+            p_nouveau_statut;
+    END IF;
+
+    -- Modifier le statut
+    UPDATE public.commande
+    SET statut = p_nouveau_statut
+    WHERE id = p_commande_id;
+END;
+$function$
+"
+public,client_a_achete_produit,"p_client_id uuid, p_produit_id bigint",boolean,true,"CREATE OR REPLACE FUNCTION public.client_a_achete_produit(p_client_id uuid, p_produit_id bigint)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+    SELECT
+        p_client_id = (SELECT auth.uid())
+        AND EXISTS (
+            SELECT 1
+            FROM public.commande c
+            JOIN public.ligne_commande lc
+                ON lc.commande_id = c.id
+            WHERE c.client_id = p_client_id
+              AND lc.produit_id = p_produit_id
+              AND c.statut = 'livree'
+        );
+$function$
+"
+public,handle_new_user,,trigger,true,"CREATE OR REPLACE FUNCTION public.handle_new_user()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+    INSERT INTO public.profile (id, nom, role)
+    VALUES (
+        NEW.id,
+        COALESCE(NEW.raw_user_meta_data ->> 'nom', 'Utilisateur'),
+        'client'
+    );
+
+    RETURN NEW;
+END;
+$function$
+"
+public,modifier_quantite_panier,"p_produit_id bigint, p_quantite integer",void,true,"CREATE OR REPLACE FUNCTION public.modifier_quantite_panier(p_produit_id bigint, p_quantite integer)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+    v_panier_id BIGINT;
+    v_stock INTEGER;
+BEGIN
+    -- 1. Vérifier le client connecté
+    IF auth.uid() IS NULL OR NOT EXISTS (
+        SELECT 1
+        FROM public.profile
+        WHERE id = auth.uid()
+          AND role = 'client'
+    ) THEN
+        RAISE EXCEPTION 'Accès réservé aux clients';
+    END IF;
+
+    -- 2. Vérifier la quantité
+    IF p_quantite IS NULL OR p_quantite <= 0 THEN
+        RAISE EXCEPTION 'Quantité invalide';
+    END IF;
+
+    -- 3. Verrouiller le panier
+    SELECT id INTO v_panier_id
+    FROM public.panier
+    WHERE client_id = auth.uid()
+    FOR UPDATE;
+
+    IF v_panier_id IS NULL THEN
+        RAISE EXCEPTION 'Panier introuvable';
+    END IF;
+
+    -- 4. Vérifier que le produit est disponible
+    SELECT p.stock INTO v_stock
+    FROM public.produit p
+    JOIN public.boutique b ON b.id = p.boutique_id
+    WHERE p.id = p_produit_id
+      AND p.actif = TRUE
+      AND b.statut = 'approuvee';
+
+    IF v_stock IS NULL THEN
+        RAISE EXCEPTION 'Produit indisponible';
+    END IF;
+
+    IF p_quantite > v_stock THEN
+        RAISE EXCEPTION 'Stock insuffisant';
+    END IF;
+
+    -- 5. Modifier uniquement le produit du panier du client
+    UPDATE public.ligne_panier
+    SET quantite = p_quantite
+    WHERE panier_id = v_panier_id
+      AND produit_id = p_produit_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Produit absent du panier';
+    END IF;
+END;
+$function$
+"
+public,notifier_demande_boutique,,trigger,true,"CREATE OR REPLACE FUNCTION public.notifier_demande_boutique()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+    -- Notifier les administrateurs si la boutique
+    -- vient d'être créée avec le statut en_attente
+    IF NEW.statut = 'en_attente' THEN
+
+        INSERT INTO public.notification (
+            utilisateur_id,
+            titre,
+            message,
+            type,
+            reference_id
+        )
+        SELECT
+            p.id,
+            'Nouvelle demande de boutique',
+            'Une nouvelle boutique attend votre approbation.',
+            'demande_boutique',
+            NEW.id
+        FROM public.profile p
+        WHERE p.role = 'admin';
+
+    END IF;
+
+    RETURN NEW;
+END;
+$function$
+"
+public,notifier_nouvelle_commande,,trigger,true,"CREATE OR REPLACE FUNCTION public.notifier_nouvelle_commande()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+    v_artisan_id UUID;
+BEGIN
+    -- Retrouver le propriétaire de la boutique
+    SELECT artisan_id
+    INTO v_artisan_id
+    FROM public.boutique
+    WHERE id = NEW.boutique_id;
+
+    -- Créer la notification
+    INSERT INTO public.notification (
+        utilisateur_id,
+        titre,
+        message,
+        type,
+        reference_id
+    )
+    VALUES (
+        v_artisan_id,
+        'Nouvelle commande reçue',
+        'Vous avez reçu une nouvelle commande dans votre boutique.',
+        'nouvelle_commande',
+        NEW.id
+    );
+
+    RETURN NEW;
+END;
+$function$
+"
+public,notifier_statut_boutique,,trigger,true,"CREATE OR REPLACE FUNCTION public.notifier_statut_boutique()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+    -- Ne notifier que si le statut change réellement
+    IF OLD.statut IS DISTINCT FROM NEW.statut THEN
+
+        IF NEW.statut = 'approuvee' THEN
+
+            INSERT INTO public.notification (
+                utilisateur_id,
+                titre,
+                message,
+                type,
+                reference_id
+            )
+            VALUES (
+                NEW.artisan_id,
+                'Boutique approuvée',
+                'Votre boutique a été approuvée.',
+                'boutique_approuvee',
+                NEW.id
+            );
+
+        ELSIF NEW.statut = 'refusee' THEN
+
+            INSERT INTO public.notification (
+                utilisateur_id,
+                titre,
+                message,
+                type,
+                reference_id
+            )
+            VALUES (
+                NEW.artisan_id,
+                'Demande de boutique refusée',
+                'Votre demande de création de boutique a été refusée.',
+                'boutique_refusee',
+                NEW.id
+            );
+
+        END IF;
+
+    END IF;
+
+    RETURN NEW;
+END;
+$function$
+"
+public,notifier_statut_commande,,trigger,true,"CREATE OR REPLACE FUNCTION public.notifier_statut_commande()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+    v_titre TEXT;
+    v_message TEXT;
+BEGIN
+    -- Ne rien faire si le statut n'a pas changé
+    IF OLD.statut IS NOT DISTINCT FROM NEW.statut THEN
+        RETURN NEW;
+    END IF;
+
+    -- Définir le titre selon le nouveau statut
+    v_titre := CASE NEW.statut
+        WHEN 'confirmee' THEN 'Commande confirmée'
+        WHEN 'en_preparation' THEN 'Commande en préparation'
+        WHEN 'expediee' THEN 'Commande expédiée'
+        WHEN 'livree' THEN 'Commande livrée'
+        WHEN 'annulee' THEN 'Commande annulée'
+        ELSE 'Mise à jour de commande'
+    END;
+
+    -- Construire le message
+    v_message := 'Le statut de votre commande n°'
+                 || NEW.id
+                 || ' a été mis à jour : '
+                 || NEW.statut || '.';
+
+    -- Créer la notification du client
+    INSERT INTO public.notification (
+        utilisateur_id,
+        titre,
+        message,
+        type,
+        reference_id
+    )
+    VALUES (
+        NEW.client_id,
+        v_titre,
+        v_message,
+        'statut_commande',
+        NEW.id
+    );
+
+    RETURN NEW;
+END;
+$function$
+"
+public,restaurer_stock_commande_annulee,,trigger,true,"CREATE OR REPLACE FUNCTION public.restaurer_stock_commande_annulee()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+    -- Agir uniquement lors d'une annulation
+    IF NEW.statut = 'annulee'
+       AND OLD.statut IS DISTINCT FROM NEW.statut THEN
+
+        -- Remettre les quantités commandées en stock
+        UPDATE public.produit p
+        SET stock = p.stock + lc.quantite
+        FROM public.ligne_commande lc
+        WHERE lc.commande_id = NEW.id
+          AND lc.produit_id = p.id;
+
+    END IF;
+
+    RETURN NEW;
+END;
+$function$
+"
+public,supprimer_du_panier,p_produit_id bigint,void,true,"CREATE OR REPLACE FUNCTION public.supprimer_du_panier(p_produit_id bigint)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+    v_panier_id BIGINT;
+BEGIN
+    -- Vérifier que l'utilisateur est un client
+    IF auth.uid() IS NULL OR NOT EXISTS (
+        SELECT 1
+        FROM public.profile
+        WHERE id = auth.uid()
+          AND role = 'client'
+    ) THEN
+        RAISE EXCEPTION 'Accès réservé aux clients';
+    END IF;
+
+    -- Verrouiller le panier du client
+    SELECT id INTO v_panier_id
+    FROM public.panier
+    WHERE client_id = auth.uid()
+    FOR UPDATE;
+
+    IF v_panier_id IS NULL THEN
+        RAISE EXCEPTION 'Panier introuvable';
+    END IF;
+
+    -- Supprimer uniquement le produit de son panier
+    DELETE FROM public.ligne_panier
+    WHERE panier_id = v_panier_id
+      AND produit_id = p_produit_id;
+END;
+$function$
+"
+public,traiter_boutique,"p_boutique_id bigint, p_statut text",void,true,"CREATE OR REPLACE FUNCTION public.traiter_boutique(p_boutique_id bigint, p_statut text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+
+    -- Vérifier le rôle de l'utilisateur
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.profile
+        WHERE id = auth.uid()
+        AND role = 'admin'
+    ) THEN
+        RAISE EXCEPTION 'Accès réservé aux administrateurs';
+    END IF;
+
+    -- Vérifier le nouveau statut
+    IF p_statut IS NULL OR
+       p_statut NOT IN ('approuvee', 'refusee') THEN
+        RAISE EXCEPTION 'Statut invalide';
+    END IF;
+
+    -- Modifier le statut de la boutique
+    UPDATE public.boutique
+    SET statut = p_statut
+    WHERE id = p_boutique_id
+    AND statut = 'en_attente';
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION
+            'Boutique introuvable ou déjà traitée';
+    END IF;
+
+END;
+$function$
+"
+public,update_updated_at,,trigger,false,"CREATE OR REPLACE FUNCTION public.update_updated_at()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$function$
+"
+public,valider_panier,p_adresse_id bigint,void,true,"CREATE OR REPLACE FUNCTION public.valider_panier(p_adresse_id bigint)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+    v_client_id UUID;
+    v_panier_id BIGINT;
+    v_adresse JSONB;
+    v_ligne RECORD;
+    v_boutique RECORD;
+    v_commande_id BIGINT;
+BEGIN
+    -- 1. Identifier le client connecté
+    v_client_id := auth.uid();
+
+    IF v_client_id IS NULL THEN
+        RAISE EXCEPTION 'Utilisateur non connecté';
+    END IF;
+
+    -- 2. Vérifier son rôle
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.profile
+        WHERE id = v_client_id
+          AND role = 'client'
+    ) THEN
+        RAISE EXCEPTION 'Accès réservé aux clients';
+    END IF;
+
+    -- 3. Verrouiller son panier
+    SELECT id INTO v_panier_id
+    FROM public.panier
+    WHERE client_id = v_client_id
+    FOR UPDATE;
+
+    IF v_panier_id IS NULL THEN
+        RAISE EXCEPTION 'Panier introuvable';
+    END IF;
+
+    -- 4. Vérifier son adresse
+    SELECT pg_catalog.jsonb_build_object(
+        'nom_destinataire', nom_destinataire,
+        'rue', rue,
+        'ville', ville,
+        'code_postal', code_postal,
+        'pays', pays,
+        'telephone', telephone
+    )
+    INTO v_adresse
+    FROM public.adresse
+    WHERE id = p_adresse_id
+      AND client_id = v_client_id;
+
+    IF v_adresse IS NULL THEN
+        RAISE EXCEPTION 'Adresse invalide';
+    END IF;
+
+    -- 5. Verrouiller les lignes du panier
+    PERFORM id
+    FROM public.ligne_panier
+    WHERE panier_id = v_panier_id
+    ORDER BY id
+    FOR UPDATE;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.ligne_panier
+        WHERE panier_id = v_panier_id
+    ) THEN
+        RAISE EXCEPTION 'Le panier est vide';
+    END IF;
+
+    -- 6. Verrouiller les produits et vérifier le stock
+    FOR v_ligne IN
+        SELECT
+            p.id,
+            p.nom,
+            p.stock,
+            p.actif,
+            lp.quantite,
+            b.statut
+        FROM public.ligne_panier lp
+        JOIN public.produit p
+            ON p.id = lp.produit_id
+        JOIN public.boutique b
+            ON b.id = p.boutique_id
+        WHERE lp.panier_id = v_panier_id
+        ORDER BY p.id
+        FOR UPDATE OF p
+    LOOP
+        IF v_ligne.actif IS NOT TRUE THEN
+            RAISE EXCEPTION
+                'Produit indisponible : %', v_ligne.nom;
+        END IF;
+
+        IF v_ligne.statut <> 'approuvee' THEN
+            RAISE EXCEPTION 'Boutique indisponible';
+        END IF;
+
+        IF v_ligne.stock < v_ligne.quantite THEN
+            RAISE EXCEPTION
+                'Stock insuffisant : %', v_ligne.nom;
+        END IF;
+    END LOOP;
+
+    -- 7. Créer une commande par boutique
+    FOR v_boutique IN
+        SELECT
+            p.boutique_id,
+            SUM(lp.quantite * p.prix) AS total
+        FROM public.ligne_panier lp
+        JOIN public.produit p
+            ON p.id = lp.produit_id
+        WHERE lp.panier_id = v_panier_id
+        GROUP BY p.boutique_id
+        ORDER BY p.boutique_id
+    LOOP
+        INSERT INTO public.commande (
+            client_id,
+            boutique_id,
+            montant_total,
+            statut,
+            adresse_livraison
+        )
+        VALUES (
+            v_client_id,
+            v_boutique.boutique_id,
+            v_boutique.total,
+            'en_attente',
+            v_adresse
+        )
+        RETURNING id INTO v_commande_id;
+
+        -- 8. Enregistrer les lignes de commande
+        INSERT INTO public.ligne_commande (
+            commande_id,
+            produit_id,
+            nom_produit,
+            quantite,
+            prix_unitaire
+        )
+        SELECT
+            v_commande_id,
+            p.id,
+            p.nom,
+            lp.quantite,
+            p.prix
+        FROM public.ligne_panier lp
+        JOIN public.produit p
+            ON p.id = lp.produit_id
+        WHERE lp.panier_id = v_panier_id
+          AND p.boutique_id = v_boutique.boutique_id;
+    END LOOP;
+
+    -- 9. Diminuer les stocks
+    UPDATE public.produit p
+    SET stock = p.stock - lp.quantite
+    FROM public.ligne_panier lp
+    WHERE lp.produit_id = p.id
+      AND lp.panier_id = v_panier_id;
+
+    -- 10. Vider le panier
+    DELETE FROM public.ligne_panier
+    WHERE panier_id = v_panier_id;
+END;
+$function$
+"
+public,verrouiller_panier,,trigger,true,"CREATE OR REPLACE FUNCTION public.verrouiller_panier()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+    v_panier_id BIGINT;
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        v_panier_id := OLD.panier_id;
+    ELSE
+        v_panier_id := NEW.panier_id;
+    END IF;
+
+    -- Verrouiller le panier avant toute modification
+    PERFORM 1
+    FROM public.panier
+    WHERE id = v_panier_id
+    FOR UPDATE;
+
+    RETURN CASE
+        WHEN TG_OP = 'DELETE' THEN OLD
+        ELSE NEW
+    END;
+END;
+$function$
+"

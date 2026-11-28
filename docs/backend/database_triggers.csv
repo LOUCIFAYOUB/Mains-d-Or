@@ -1,0 +1,14 @@
+schema_name,table_name,trigger_name,function_name,enabled_status
+auth,users,on_auth_user_created,handle_new_user,O
+public,adresse,adresse_updated_at,update_updated_at,O
+public,avis,avis_updated_at,update_updated_at,O
+public,boutique,boutique_updated_at,update_updated_at,O
+public,commande,commande_updated_at,update_updated_at,O
+public,ligne_panier,ligne_panier_updated_at,update_updated_at,O
+public,panier,panier_updated_at,update_updated_at,O
+public,produit,produit_updated_at,update_updated_at,O
+public,boutique,notification_demande_boutique,notifier_demande_boutique,O
+public,boutique,notification_statut_boutique,notifier_statut_boutique,O
+public,commande,notification_nouvelle_commande,notifier_nouvelle_commande,O
+public,commande,notification_statut_commande,notifier_statut_commande,O
+public,commande,restauration_stock_annulation,restaurer_stock_commande_annulee,O

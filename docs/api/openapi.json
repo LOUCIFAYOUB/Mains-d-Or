@@ -1,0 +1,5103 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Main d'Or API",
+    "version": "1.0.0",
+    "description": "Application contract based on the Supabase metadata snapshot. Supabase Auth and the PostgREST Data API are platform-generated. The seven RPCs are database application functions. Conditional grants, Storage and proposals are documented separately. Collection read examples use arrays and their selected projections. Field schemas describe complete rows unless a projection is explicitly documented."
+  },
+  "servers": [
+    {
+      "url": "https://{project}.supabase.co",
+      "variables": {
+        "project": {
+          "default": "your-project"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication"
+    },
+    {
+      "name": "Profiles"
+    },
+    {
+      "name": "Catalogue"
+    },
+    {
+      "name": "Addresses"
+    },
+    {
+      "name": "Shopping Cart"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "Artisan"
+    },
+    {
+      "name": "Administration"
+    },
+    {
+      "name": "Reviews"
+    },
+    {
+      "name": "Notifications"
+    }
+  ],
+  "paths": {
+    "/auth/v1/signup": {
+      "post": {
+        "operationId": "post_auth_v1_signup",
+        "summary": "Creates a dedicated email account. Trigger stores nom and assigns client.",
+        "tags": [
+          "Authentication"
+        ],
+        "description": "auth-signup: Creates a dedicated email account. Trigger stores nom and assigns client.",
+        "security": [
+          {
+            "publishableKey": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "anon"
+        ],
+        "x-request-variants": [
+          "auth-signup"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthUser"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuthSession"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Auth input or account state rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Auth rate limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "nom": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "nom"
+                    ]
+                  }
+                },
+                "required": [
+                  "email",
+                  "password",
+                  "data"
+                ]
+              },
+              "examples": {
+                "auth-signup": {
+                  "value": {
+                    "email": "fixture@example.test",
+                    "password": "<password>",
+                    "data": {
+                      "nom": "<signup_name>"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "AuthService"
+        ]
+      }
+    },
+    "/auth/v1/token": {
+      "post": {
+        "operationId": "post_auth_v1_token",
+        "summary": "POST token request variants",
+        "tags": [
+          "Authentication"
+        ],
+        "description": "auth-login-client: Signs in one dedicated account and captures its tokens in local environment values.\n\nauth-refresh-client: Rotates the refresh token for this account. Use one runner per session.\n\nauth-login-artisan: Signs in one dedicated account and captures its tokens in local environment values.\n\nauth-refresh-artisan: Rotates the refresh token for this account. Use one runner per session.\n\nauth-login-admin: Signs in one dedicated account and captures its tokens in local environment values.\n\nauth-refresh-admin: Rotates the refresh token for this account. Use one runner per session.\n\nauth-login-other_client: Signs in one dedicated account and captures its tokens in local environment values.\n\nauth-refresh-other_client: Rotates the refresh token for this account. Use one runner per session.\n\nauth-invalid-login: Dedicated client account with a known incorrect password. Avoid repeated attempts.",
+        "security": [
+          {
+            "publishableKey": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "anon"
+        ],
+        "x-request-variants": [
+          "auth-login-client",
+          "auth-refresh-client",
+          "auth-login-artisan",
+          "auth-refresh-artisan",
+          "auth-login-admin",
+          "auth-refresh-admin",
+          "auth-login-other_client",
+          "auth-refresh-other_client",
+          "auth-invalid-login"
+        ],
+        "parameters": [
+          {
+            "name": "grant_type",
+            "in": "query",
+            "required": true,
+            "description": "Auth flow selector.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "password",
+                "refresh_token"
+              ]
+            },
+            "example": "password"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Auth input or account state rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Auth rate limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "email": {
+                        "type": "string",
+                        "format": "email"
+                      },
+                      "password": {
+                        "type": "string",
+                        "format": "password"
+                      }
+                    },
+                    "required": [
+                      "email",
+                      "password"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "refresh_token": {
+                        "type": "string",
+                        "writeOnly": true
+                      }
+                    },
+                    "required": [
+                      "refresh_token"
+                    ]
+                  }
+                ]
+              },
+              "examples": {
+                "auth-login-client": {
+                  "value": {
+                    "email": "fixture@example.test",
+                    "password": "<password>"
+                  }
+                },
+                "auth-refresh-client": {
+                  "value": {
+                    "refresh_token": "<token>"
+                  }
+                },
+                "auth-login-artisan": {
+                  "value": {
+                    "email": "fixture@example.test",
+                    "password": "<password>"
+                  }
+                },
+                "auth-refresh-artisan": {
+                  "value": {
+                    "refresh_token": "<token>"
+                  }
+                },
+                "auth-login-admin": {
+                  "value": {
+                    "email": "fixture@example.test",
+                    "password": "<password>"
+                  }
+                },
+                "auth-refresh-admin": {
+                  "value": {
+                    "refresh_token": "<token>"
+                  }
+                },
+                "auth-login-other_client": {
+                  "value": {
+                    "email": "fixture@example.test",
+                    "password": "<password>"
+                  }
+                },
+                "auth-refresh-other_client": {
+                  "value": {
+                    "refresh_token": "<token>"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "AuthService"
+        ]
+      }
+    },
+    "/auth/v1/user": {
+      "get": {
+        "operationId": "get_auth_v1_user",
+        "summary": "Verifies the client JWT and returns Auth user information. Marketplace role is in profile.",
+        "tags": [
+          "Authentication"
+        ],
+        "description": "auth-current-session: Verifies the client JWT and returns Auth user information. Marketplace role is in profile.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "auth-current-session"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUser"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Auth input or account state rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Auth rate limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "AuthService"
+        ]
+      },
+      "put": {
+        "operationId": "put_auth_v1_user",
+        "summary": "Changes the test account password with a recovery session. A project requiring reauthentication may also require nonce.",
+        "tags": [
+          "Authentication"
+        ],
+        "description": "auth-update-password: Changes the test account password with a recovery session. A project requiring reauthentication may also require nonce.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "recovery"
+        ],
+        "x-request-variants": [
+          "auth-update-password"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUser"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Auth input or account state rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Auth rate limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  },
+                  "nonce": {
+                    "type": "string",
+                    "writeOnly": true,
+                    "description": "Only when the project requires password reauthentication."
+                  }
+                },
+                "required": [
+                  "password"
+                ]
+              },
+              "examples": {
+                "auth-update-password": {
+                  "value": {
+                    "password": "<password>"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "AuthService"
+        ]
+      }
+    },
+    "/auth/v1/logout": {
+      "post": {
+        "operationId": "post_auth_v1_logout",
+        "summary": "Revokes refresh for the current session. The existing access JWT may remain valid until expiry.",
+        "tags": [
+          "Authentication"
+        ],
+        "description": "auth-logout: Revokes refresh for the current session. The existing access JWT may remain valid until expiry.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "auth-logout"
+        ],
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "description": "Use local for the current Auth session.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "local"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success with no response body."
+          },
+          "400": {
+            "description": "Invalid input or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Auth input or account state rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Auth rate limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "AuthService"
+        ]
+      }
+    },
+    "/auth/v1/recover": {
+      "post": {
+        "operationId": "post_auth_v1_recover",
+        "summary": "Requests a recovery email to the dedicated account. Requires configured mail and allowlisted redirect.",
+        "tags": [
+          "Authentication"
+        ],
+        "description": "auth-recover: Requests a recovery email to the dedicated account. Requires configured mail and allowlisted redirect.",
+        "security": [
+          {
+            "publishableKey": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "anon"
+        ],
+        "x-request-variants": [
+          "auth-recover"
+        ],
+        "parameters": [
+          {
+            "name": "redirect_to",
+            "in": "query",
+            "required": false,
+            "description": "Allowlisted recovery redirect.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "https://client.example.test/recovery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Auth input or account state rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Auth rate limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "code_challenge": {
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "code_challenge_method": {
+                    "type": "string",
+                    "enum": [
+                      "s256",
+                      "plain"
+                    ]
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              },
+              "examples": {
+                "auth-recover": {
+                  "value": {
+                    "email": "fixture@example.test"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "AuthService"
+        ]
+      }
+    },
+    "/auth/v1/verify": {
+      "post": {
+        "operationId": "post_auth_v1_verify",
+        "summary": "Exchanges a recovery token hash from the configured email flow for a recovery session.",
+        "tags": [
+          "Authentication"
+        ],
+        "description": "auth-verify-recovery: Exchanges a recovery token hash from the configured email flow for a recovery session.",
+        "security": [
+          {
+            "publishableKey": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "anon"
+        ],
+        "x-request-variants": [
+          "auth-verify-recovery"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Auth input or account state rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Auth rate limit reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token_hash": {
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "recovery"
+                  }
+                },
+                "required": [
+                  "token_hash",
+                  "type"
+                ]
+              },
+              "examples": {
+                "auth-verify-recovery": {
+                  "value": {
+                    "token_hash": "<token>",
+                    "type": "recovery"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "AuthService"
+        ]
+      }
+    },
+    "/rest/v1/profile": {
+      "get": {
+        "operationId": "get_rest_v1_profile",
+        "summary": "GET profile request variants",
+        "tags": [
+          "Profiles"
+        ],
+        "description": "profile-client: Reads the signed-in account profile and verifies the expected marketplace role.\n\nprofile-artisan: Reads the signed-in account profile and verifies the expected marketplace role.\n\nprofile-admin: Reads the signed-in account profile and verifies the expected marketplace role.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client",
+          "artisan",
+          "admin"
+        ],
+        "x-request-variants": [
+          "profile-client",
+          "profile-artisan",
+          "profile-admin"
+        ],
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST projection, including !inner embeddings where applicable.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "id,nom,role,created_at"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "eq.<id> for detail, gt.<id> for ascending cursor.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.00000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/profile"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "ProfileService"
+        ]
+      }
+    },
+    "/rest/v1/categorie": {
+      "get": {
+        "operationId": "get_rest_v1_categorie",
+        "summary": "Lists categories sorted by name with ID as tie-breaker.",
+        "tags": [
+          "Catalogue"
+        ],
+        "description": "catalogue-categories: Lists categories sorted by name with ID as tie-breaker.",
+        "security": [
+          {
+            "publishableKey": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "anon"
+        ],
+        "x-request-variants": [
+          "catalogue-categories"
+        ],
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST projection, including !inner embeddings where applicable.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "*"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated column.direction expressions. Use the ID as a stable tie-breaker.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "nom.asc,id.asc"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum returned rows. Request one extra row for cursor lookahead.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/categorie"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "CategoryService"
+        ]
+      }
+    },
+    "/rest/v1/boutique": {
+      "get": {
+        "operationId": "get_rest_v1_boutique",
+        "summary": "GET boutique request variants",
+        "tags": [
+          "Catalogue",
+          "Artisan",
+          "Administration"
+        ],
+        "description": "catalogue-boutiques: Lists approved boutiques.\n\ncatalogue-boutique-detail: Looks up one approved boutique. Missing or hidden rows return an empty array.\n\ncatalogue-boutique-search: Performs a case-insensitive literal substring search on boutique name.\n\nartisan-boutique: Reads the artisan own boutique and its approval state.\n\nadmin-pending: Lists pending boutique requests under admin policy.\n\nadmin-read-boutique: Lists rows visible under the documented admin supervision policy.",
+        "security": [
+          {
+            "publishableKey": []
+          },
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "anon",
+          "artisan",
+          "admin"
+        ],
+        "x-request-variants": [
+          "catalogue-boutiques",
+          "catalogue-boutique-detail",
+          "catalogue-boutique-search",
+          "artisan-boutique",
+          "admin-pending",
+          "admin-read-boutique"
+        ],
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST projection, including !inner embeddings where applicable.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "*"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated column.direction expressions. Use the ID as a stable tie-breaker.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "id.asc"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum returned rows. Request one extra row for cursor lookahead.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 20
+          },
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.approuvee"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "eq.<id> for detail, gt.<id> for ascending cursor.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.1"
+          },
+          {
+            "name": "nom",
+            "in": "query",
+            "required": false,
+            "description": "ilike.<escaped substring pattern> for case-insensitive names.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ilike.%bowl%"
+          },
+          {
+            "name": "artisan_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.00000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/boutique"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "BoutiqueService",
+          "ArtisanService",
+          "AdminService"
+        ]
+      },
+      "post": {
+        "operationId": "post_rest_v1_boutique",
+        "summary": "Creates an en_attente request. A unique artisan_id enforces one boutique per artisan.",
+        "tags": [
+          "Artisan"
+        ],
+        "description": "artisan-boutique-create: Creates an en_attente request. A unique artisan_id enforces one boutique per artisan.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "artisan"
+        ],
+        "x-request-variants": [
+          "artisan-boutique-create"
+        ],
+        "parameters": [
+          {
+            "name": "Prefer",
+            "in": "header",
+            "required": true,
+            "description": "Requests row representations for table writes or exact count for the dashboard request.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "return=representation"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/boutique"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "artisan_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "nom": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "ville": {
+                    "type": "string"
+                  },
+                  "statut": {
+                    "const": "en_attente",
+                    "default": "en_attente",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "artisan_id",
+                  "nom",
+                  "ville"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "artisan-boutique-create": {
+                  "value": {
+                    "artisan_id": "00000000-0000-4000-8000-000000000001",
+                    "nom": "<new_boutique_name>",
+                    "ville": "Fes",
+                    "statut": "en_attente"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "BoutiqueService",
+          "ArtisanService",
+          "AdminService"
+        ]
+      }
+    },
+    "/rest/v1/produit": {
+      "get": {
+        "operationId": "get_rest_v1_produit",
+        "summary": "GET produit request variants",
+        "tags": [
+          "Catalogue",
+          "Artisan",
+          "Administration"
+        ],
+        "description": "catalogue-products: Lists active products from approved boutiques.\n\ncatalogue-product-detail: Looks up an active product and returns its approved boutique.\n\ncatalogue-boutique-products: Lists active products for one approved boutique.\n\ncatalogue-product-search: Performs a case-insensitive literal substring search on product name.\n\ncatalogue-category-filter: Matches one category FK.\n\ncatalogue-price-filter: Matches inclusive price bounds and uses ID to break equal-price ties.\n\ncatalogue-city-filter: Matches the full boutique city case-insensitively after trimming and escaping.\n\ncatalogue-combined: Combines keyword, category, price and exact city before pagination.\n\ncatalogue-page-one: Fetches two display rows plus one lookahead row. Captures cursor only if more rows exist.\n\ncatalogue-page-two: Uses id greater than the last displayed ID. Requires page one in the same run or an explicit local cursor.\n\ncatalogue-empty: Checks a logically empty result using mutually exclusive stock predicates.\n\nartisan-products: Reads the artisan own products including inactive rows where RLS permits.\n\nartisan-stock-fixture: Compares known stock after a specific checkout or cancellation with the expected fixture stock.\n\nartisan-low-stock: Reads active low-stock products from the own boutique. Threshold is a dashboard display parameter.\n\nadmin-read-produit: Lists rows visible under the documented admin supervision policy.",
+        "security": [
+          {
+            "publishableKey": []
+          },
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "anon",
+          "artisan",
+          "admin"
+        ],
+        "x-request-variants": [
+          "catalogue-products",
+          "catalogue-product-detail",
+          "catalogue-boutique-products",
+          "catalogue-product-search",
+          "catalogue-category-filter",
+          "catalogue-price-filter",
+          "catalogue-city-filter",
+          "catalogue-combined",
+          "catalogue-page-one",
+          "catalogue-page-two",
+          "catalogue-empty",
+          "artisan-products",
+          "artisan-stock-fixture",
+          "artisan-low-stock",
+          "admin-read-produit"
+        ],
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST projection, including !inner embeddings where applicable.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "*,boutique!inner(id,nom,ville,statut)"
+          },
+          {
+            "name": "actif",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.true"
+          },
+          {
+            "name": "boutique.statut",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.approuvee"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated column.direction expressions. Use the ID as a stable tie-breaker.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "id.asc"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum returned rows. Request one extra row for cursor lookahead.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 20
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "eq.<id> for detail, gt.<id> for ascending cursor.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.1"
+          },
+          {
+            "name": "boutique_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.1"
+          },
+          {
+            "name": "nom",
+            "in": "query",
+            "required": false,
+            "description": "ilike.<escaped substring pattern> for case-insensitive names.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ilike.%bowl%"
+          },
+          {
+            "name": "categorie_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.1"
+          },
+          {
+            "name": "and",
+            "in": "query",
+            "required": false,
+            "description": "Grouped PostgREST filter syntax, such as (prix.gte.10,prix.lte.50).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "(prix.gte.10,prix.lte.50)"
+          },
+          {
+            "name": "boutique.ville",
+            "in": "query",
+            "required": false,
+            "description": "ilike.<escaped whole city> under boutique!inner.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ilike.Fes"
+          },
+          {
+            "name": "boutique.artisan_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "name": "stock",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "lte.1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/produit"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "ProductService",
+          "ArtisanService",
+          "AdminService"
+        ]
+      },
+      "post": {
+        "operationId": "post_rest_v1_produit",
+        "summary": "Creates a product under the artisan own approved boutique. Positive price and non-negative stock are database constraints.",
+        "tags": [
+          "Artisan"
+        ],
+        "description": "artisan-product-create: Creates a product under the artisan own approved boutique. Positive price and non-negative stock are database constraints.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "artisan"
+        ],
+        "x-request-variants": [
+          "artisan-product-create"
+        ],
+        "parameters": [
+          {
+            "name": "Prefer",
+            "in": "header",
+            "required": true,
+            "description": "Requests row representations for table writes or exact count for the dashboard request.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "return=representation"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/produit"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "boutique_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "categorie_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "nom": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "prix": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "stock": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "boutique_id",
+                  "categorie_id",
+                  "nom",
+                  "prix"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "artisan-product-create": {
+                  "value": {
+                    "boutique_id": 1,
+                    "categorie_id": 1,
+                    "nom": "API fixture product",
+                    "prix": 10,
+                    "stock": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "ProductService",
+          "ArtisanService",
+          "AdminService"
+        ]
+      }
+    },
+    "/rest/v1/adresse": {
+      "get": {
+        "operationId": "get_rest_v1_adresse",
+        "summary": "GET adresse request variants",
+        "tags": [
+          "Addresses"
+        ],
+        "description": "addresses-list: Lists addresses owned by the current client.\n\naddresses-own: Checks that the supplied address is visible to and owned by the current client.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "addresses-list",
+          "addresses-own"
+        ],
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST projection, including !inner embeddings where applicable.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "*"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated column.direction expressions. Use the ID as a stable tie-breaker.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "id.asc"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum returned rows. Request one extra row for cursor lookahead.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 20
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "eq.<id> for detail, gt.<id> for ascending cursor.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/adresse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "AddressService"
+        ]
+      },
+      "post": {
+        "operationId": "post_rest_v1_adresse",
+        "summary": "Creates an address. INSERT policy requires client ownership and the client role.",
+        "tags": [
+          "Addresses"
+        ],
+        "description": "addresses-create: Creates an address. INSERT policy requires client ownership and the client role.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "addresses-create"
+        ],
+        "parameters": [
+          {
+            "name": "Prefer",
+            "in": "header",
+            "required": true,
+            "description": "Requests row representations for table writes or exact count for the dashboard request.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "return=representation"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/adresse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "client_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "libelle": {
+                    "type": "string"
+                  },
+                  "nom_destinataire": {
+                    "type": "string"
+                  },
+                  "rue": {
+                    "type": "string"
+                  },
+                  "ville": {
+                    "type": "string"
+                  },
+                  "code_postal": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "pays": {
+                    "type": "string"
+                  },
+                  "telephone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "client_id",
+                  "libelle",
+                  "nom_destinataire",
+                  "rue",
+                  "ville",
+                  "telephone"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "addresses-create": {
+                  "value": {
+                    "client_id": "00000000-0000-4000-8000-000000000001",
+                    "libelle": "API test",
+                    "nom_destinataire": "Test Recipient",
+                    "rue": "1 Test Street",
+                    "ville": "Fes",
+                    "code_postal": null,
+                    "pays": "Maroc",
+                    "telephone": "0600000000"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "AddressService"
+        ]
+      },
+      "delete": {
+        "operationId": "delete_rest_v1_adresse",
+        "summary": "Deletes a dedicated unreferenced address through its ownership policy.",
+        "tags": [
+          "Addresses"
+        ],
+        "description": "addresses-delete: Deletes a dedicated unreferenced address through its ownership policy.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "addresses-delete"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "eq.<id> for detail, gt.<id> for ascending cursor.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.1"
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "name": "Prefer",
+            "in": "header",
+            "required": true,
+            "description": "Requests row representations for table writes or exact count for the dashboard request.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "return=representation"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/adresse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "AddressService"
+        ]
+      }
+    },
+    "/rest/v1/panier": {
+      "get": {
+        "operationId": "get_rest_v1_panier",
+        "summary": "Loads at most one persistent cart. An empty array means the cart is missing.",
+        "tags": [
+          "Shopping Cart"
+        ],
+        "description": "cart-current: Loads at most one persistent cart. An empty array means the cart is missing.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "cart-current"
+        ],
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST projection, including !inner embeddings where applicable.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "*"
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.00000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/panier"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "CartService"
+        ]
+      }
+    },
+    "/rest/v1/ligne_panier": {
+      "get": {
+        "operationId": "get_rest_v1_ligne_panier",
+        "summary": "GET ligne_panier request variants",
+        "tags": [
+          "Shopping Cart",
+          "Orders"
+        ],
+        "description": "cart-lines: Loads lines with current product price and stock where visible. A null embed means unavailable. Display totals use current prices only.\n\ncart-after-checkout: Verifies checkout cleared the known persistent cart lines while retaining the cart.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "cart-lines",
+          "cart-after-checkout"
+        ],
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST projection, including !inner embeddings where applicable.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "*,produit(id,nom,prix,stock,actif)"
+          },
+          {
+            "name": "panier_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.1"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated column.direction expressions. Use the ID as a stable tie-breaker.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "id.asc"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum returned rows. Request one extra row for cursor lookahead.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ligne_panier"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "CartService"
+        ]
+      }
+    },
+    "/rest/v1/rpc/ajouter_au_panier": {
+      "post": {
+        "operationId": "post_rest_v1_rpc_ajouter_au_panier",
+        "summary": "Adds to the existing quantity after checking active product, approved boutique and stock. Requires an existing cart.",
+        "tags": [
+          "Shopping Cart"
+        ],
+        "description": "cart-add: Adds to the existing quantity after checking active product, approved boutique and stock. Requires an existing cart.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "cart-add"
+        ],
+        "responses": {
+          "204": {
+            "description": "Success with no response body."
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_produit_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  },
+                  "p_quantite": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "p_produit_id",
+                  "p_quantite"
+                ]
+              },
+              "examples": {
+                "cart-add": {
+                  "value": {
+                    "p_produit_id": 1,
+                    "p_quantite": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "CartService"
+        ]
+      }
+    },
+    "/rest/v1/rpc/modifier_quantite_panier": {
+      "post": {
+        "operationId": "post_rest_v1_rpc_modifier_quantite_panier",
+        "summary": "Sets a positive quantity for an existing own cart line and validates stock.",
+        "tags": [
+          "Shopping Cart"
+        ],
+        "description": "cart-set-quantity: Sets a positive quantity for an existing own cart line and validates stock.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "cart-set-quantity"
+        ],
+        "responses": {
+          "204": {
+            "description": "Success with no response body."
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_produit_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  },
+                  "p_quantite": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "p_produit_id",
+                  "p_quantite"
+                ]
+              },
+              "examples": {
+                "cart-set-quantity": {
+                  "value": {
+                    "p_produit_id": 1,
+                    "p_quantite": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "CartService"
+        ]
+      }
+    },
+    "/rest/v1/rpc/supprimer_du_panier": {
+      "post": {
+        "operationId": "post_rest_v1_rpc_supprimer_du_panier",
+        "summary": "Removes a product line from the current client cart.",
+        "tags": [
+          "Shopping Cart"
+        ],
+        "description": "cart-remove: Removes a product line from the current client cart.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "cart-remove"
+        ],
+        "responses": {
+          "204": {
+            "description": "Success with no response body."
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_produit_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "p_produit_id"
+                ]
+              },
+              "examples": {
+                "cart-remove": {
+                  "value": {
+                    "p_produit_id": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "CartService"
+        ]
+      }
+    },
+    "/rest/v1/rpc/valider_panier": {
+      "post": {
+        "operationId": "post_rest_v1_rpc_valider_panier",
+        "summary": "Creates one order per boutique atomically from the client cart and owned address. Server locks rows, snapshots delivery and line data, reduces stock and clears items. Cash on delivery.",
+        "tags": [
+          "Orders"
+        ],
+        "description": "order-checkout: Creates one order per boutique atomically from the client cart and owned address. Server locks rows, snapshots delivery and line data, reduces stock and clears items. Cash on delivery.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "order-checkout"
+        ],
+        "responses": {
+          "204": {
+            "description": "Success with no response body."
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_adresse_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "p_adresse_id"
+                ]
+              },
+              "examples": {
+                "order-checkout": {
+                  "value": {
+                    "p_adresse_id": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "OrderService"
+        ]
+      }
+    },
+    "/rest/v1/commande": {
+      "get": {
+        "operationId": "get_rest_v1_commande",
+        "summary": "GET commande request variants",
+        "tags": [
+          "Orders",
+          "Artisan",
+          "Administration"
+        ],
+        "description": "orders-client-list: Reads own order history and tracking status.\n\norders-client-detail: Reads one own order and its delivery address snapshot.\n\norders-checkout-fixture: Verify checkout against fixture order IDs entered after an authorized history read. Expects one row per expected distinct boutique and saved delivery snapshot.\n\norders-cancel-fixture: Checks that the owning artisan cancellation RPC stored annulee for the selected fixture.\n\nartisan-orders: Lists received orders for the artisan own boutique.\n\nartisan-order-detail: Reads a received order for the artisan own boutique.\n\nartisan-delivered-revenue-input: Reads one bounded page of delivered orders as revenue inputs. No authoritative aggregate is deployed.\n\nadmin-read-commande: Lists rows visible under the documented admin supervision policy.\n\nartisan-order-count: Returns full scoped order count in Content-Range with only one response row requested.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client",
+          "artisan",
+          "admin"
+        ],
+        "x-request-variants": [
+          "orders-client-list",
+          "orders-client-detail",
+          "orders-checkout-fixture",
+          "orders-cancel-fixture",
+          "artisan-orders",
+          "artisan-order-detail",
+          "artisan-delivered-revenue-input",
+          "admin-read-commande",
+          "artisan-order-count"
+        ],
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST projection, including !inner embeddings where applicable.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "*"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated column.direction expressions. Use the ID as a stable tie-breaker.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "created_at.desc,id.desc"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum returned rows. Request one extra row for cursor lookahead.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 20
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "eq.<id> for detail, gt.<id> for ascending cursor.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.1"
+          },
+          {
+            "name": "boutique_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.1"
+          },
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.livree"
+          },
+          {
+            "name": "Prefer",
+            "in": "header",
+            "required": false,
+            "description": "Requests row representations for table writes or exact count for the dashboard request.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "count=exact"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/commande"
+                      }
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 1,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "format": "int64"
+                          }
+                        },
+                        "required": [
+                          "id"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Trailing component is the exact authorized total."
+              }
+            }
+          },
+          "206": {
+            "description": "Scoped count with one or zero rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "format": "int64"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Trailing component is the exact authorized total."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "OrderService",
+          "ArtisanService"
+        ]
+      }
+    },
+    "/rest/v1/ligne_commande": {
+      "get": {
+        "operationId": "get_rest_v1_ligne_commande",
+        "summary": "GET ligne_commande request variants",
+        "tags": [
+          "Orders",
+          "Artisan",
+          "Administration"
+        ],
+        "description": "orders-client-lines: Reads order items with snapshotted names, unit prices and quantities. RLS checks parent order.\n\nartisan-order-lines: Reads snapshotted order items through the owning boutique policy.\n\nadmin-read-ligne_commande: Lists rows visible under the documented admin supervision policy.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client",
+          "artisan",
+          "admin"
+        ],
+        "x-request-variants": [
+          "orders-client-lines",
+          "artisan-order-lines",
+          "admin-read-ligne_commande"
+        ],
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST projection, including !inner embeddings where applicable.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "*"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated column.direction expressions. Use the ID as a stable tie-breaker.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "id.asc"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum returned rows. Request one extra row for cursor lookahead.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 20
+          },
+          {
+            "name": "commande_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ligne_commande"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "OrderService"
+        ]
+      }
+    },
+    "/rest/v1/rpc/changer_statut_commande": {
+      "post": {
+        "operationId": "post_rest_v1_rpc_changer_statut_commande",
+        "summary": "POST changer_statut_commande request variants",
+        "tags": [
+          "Artisan",
+          "Administration"
+        ],
+        "description": "artisan-order-transition: Applies a documented transition to an own boutique order. Only fixture orders may be used.\n\nartisan-order-cancel: Cancels an eligible own boutique order. Database trigger restores stock. This is separate from unsupported buyer cancellation.\n\nadmin-order-transition: Applies the same authorized transition rules to a dedicated order fixture.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "artisan",
+          "admin"
+        ],
+        "x-request-variants": [
+          "artisan-order-transition",
+          "artisan-order-cancel",
+          "admin-order-transition"
+        ],
+        "responses": {
+          "204": {
+            "description": "Success with no response body."
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "p_commande_id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 1
+                      },
+                      "p_nouveau_statut": {
+                        "type": "string",
+                        "enum": [
+                          "confirmee",
+                          "en_preparation",
+                          "expediee",
+                          "livree",
+                          "annulee"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "p_commande_id",
+                      "p_nouveau_statut"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "p_commande_id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 1
+                      },
+                      "p_nouveau_statut": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "p_commande_id",
+                      "p_nouveau_statut"
+                    ]
+                  }
+                ]
+              },
+              "examples": {
+                "artisan-order-transition": {
+                  "value": {
+                    "p_commande_id": 1,
+                    "p_nouveau_statut": "confirmee"
+                  }
+                },
+                "artisan-order-cancel": {
+                  "value": {
+                    "p_commande_id": 1,
+                    "p_nouveau_statut": "annulee"
+                  }
+                },
+                "admin-order-transition": {
+                  "value": {
+                    "p_commande_id": 1,
+                    "p_nouveau_statut": "confirmee"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "OrderService"
+        ]
+      }
+    },
+    "/rest/v1/rpc/traiter_boutique": {
+      "post": {
+        "operationId": "post_rest_v1_rpc_traiter_boutique",
+        "summary": "POST traiter_boutique request variants",
+        "tags": [
+          "Administration"
+        ],
+        "description": "admin-approve: Transitions a dedicated pending fixture boutique once. Uses a separate fixture for each decision.\n\nadmin-refuse: Transitions a dedicated pending fixture boutique once. Uses a separate fixture for each decision.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "admin"
+        ],
+        "x-request-variants": [
+          "admin-approve",
+          "admin-refuse"
+        ],
+        "responses": {
+          "204": {
+            "description": "Success with no response body."
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_boutique_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  },
+                  "p_statut": {
+                    "type": "string",
+                    "enum": [
+                      "approuvee",
+                      "refusee"
+                    ]
+                  }
+                },
+                "required": [
+                  "p_boutique_id",
+                  "p_statut"
+                ]
+              },
+              "examples": {
+                "admin-approve": {
+                  "value": {
+                    "p_boutique_id": 1,
+                    "p_statut": "approuvee"
+                  }
+                },
+                "admin-refuse": {
+                  "value": {
+                    "p_boutique_id": 1,
+                    "p_statut": "refusee"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "AdminService"
+        ]
+      }
+    },
+    "/rest/v1/avis": {
+      "get": {
+        "operationId": "get_rest_v1_avis",
+        "summary": "Reads public reviews for one product ID. The export has a public review policy independent of product visibility.",
+        "tags": [
+          "Reviews"
+        ],
+        "description": "reviews-list: Reads public reviews for one product ID. The export has a public review policy independent of product visibility.",
+        "security": [
+          {
+            "publishableKey": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "anon"
+        ],
+        "x-request-variants": [
+          "reviews-list"
+        ],
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST projection, including !inner embeddings where applicable.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "*"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated column.direction expressions. Use the ID as a stable tie-breaker.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "created_at.desc,id.desc"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum returned rows. Request one extra row for cursor lookahead.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 20
+          },
+          {
+            "name": "produit_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/avis"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "ReviewService"
+        ]
+      },
+      "post": {
+        "operationId": "post_rest_v1_avis",
+        "summary": "Creates one eligible review per client and product. Notes must be integers from one through five.",
+        "tags": [
+          "Reviews"
+        ],
+        "description": "reviews-create: Creates one eligible review per client and product. Notes must be integers from one through five.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "reviews-create"
+        ],
+        "parameters": [
+          {
+            "name": "Prefer",
+            "in": "header",
+            "required": true,
+            "description": "Requests row representations for table writes or exact count for the dashboard request.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "return=representation"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/avis"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "client_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "produit_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "note": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "commentaire": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "client_id",
+                  "produit_id",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "reviews-create": {
+                  "value": {
+                    "client_id": "00000000-0000-4000-8000-000000000001",
+                    "produit_id": 1,
+                    "note": 5,
+                    "commentaire": "Dedicated API fixture"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "ReviewService"
+        ]
+      }
+    },
+    "/rest/v1/rpc/client_a_achete_produit": {
+      "post": {
+        "operationId": "post_rest_v1_rpc_client_a_achete_produit",
+        "summary": "Read-only STABLE RPC. Checks whether the current client has a delivered purchase for this product.",
+        "tags": [
+          "Reviews"
+        ],
+        "description": "reviews-eligibility: Read-only STABLE RPC. Checks whether the current client has a delivered purchase for this product.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "reviews-eligibility"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Unique or foreign-key constraint conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_client_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "p_produit_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "p_client_id",
+                  "p_produit_id"
+                ]
+              },
+              "examples": {
+                "reviews-eligibility": {
+                  "value": {
+                    "p_client_id": "00000000-0000-4000-8000-000000000001",
+                    "p_produit_id": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "ReviewService"
+        ]
+      }
+    },
+    "/rest/v1/notification": {
+      "get": {
+        "operationId": "get_rest_v1_notification",
+        "summary": "GET notification request variants",
+        "tags": [
+          "Notifications"
+        ],
+        "description": "notifications-all: Reads own notifications using the authenticated user ID. The same endpoint applies to artisans and admins.\n\nnotifications-unread: Reads own notifications using the authenticated user ID. The same endpoint applies to artisans and admins.\n\nnotifications-unread-count: exact scoped unread count in Content-Range.",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-marketplace-roles": [
+          "client"
+        ],
+        "x-request-variants": [
+          "notifications-all",
+          "notifications-unread",
+          "notifications-unread-count"
+        ],
+        "parameters": [
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST projection, including !inner embeddings where applicable.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "*"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated column.direction expressions. Use the ID as a stable tie-breaker.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "created_at.desc,id.desc"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum returned rows. Request one extra row for cursor lookahead.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 20
+          },
+          {
+            "name": "utilisateur_id",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "name": "est_lue",
+            "in": "query",
+            "required": false,
+            "description": "PostgREST operator and operand. See endpoint request variants.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eq.false"
+          },
+          {
+            "name": "Prefer",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "count=exact",
+            "description": "Requests an exact authorized count."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching authorized rows. A missing or filtered resource yields an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/notification"
+                      }
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 1,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "format": "int64"
+                          }
+                        },
+                        "required": [
+                          "id"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Trailing value is the exact count."
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or a documented RPC business-rule rejection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication or API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission for the operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Route or RPC unavailable in this schema cache. Table queries for missing rows return 200 with an empty array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseError"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Partial ID projection with exact count.",
+            "headers": {
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Trailing value is the exact count."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "format": "int64"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-flutter-services": [
+          "NotificationService"
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "publishableKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "apikey"
+      },
+      "userJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "adresse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "client_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "libelle": {
+            "type": "string"
+          },
+          "nom_destinataire": {
+            "type": "string"
+          },
+          "rue": {
+            "type": "string"
+          },
+          "ville": {
+            "type": "string"
+          },
+          "code_postal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pays": {
+            "type": "string"
+          },
+          "telephone": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "libelle",
+          "nom_destinataire",
+          "rue",
+          "ville",
+          "code_postal",
+          "pays",
+          "telephone",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "avis": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "client_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "produit_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "note": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "commentaire": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "produit_id",
+          "note",
+          "commentaire",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "boutique": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "artisan_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ville": {
+            "type": "string"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "en_attente",
+              "approuvee",
+              "refusee"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "artisan_id",
+          "nom",
+          "description",
+          "ville",
+          "logo_url",
+          "image_url",
+          "statut",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "categorie": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "description",
+          "image_url",
+          "created_at"
+        ]
+      },
+      "commande": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "client_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "boutique_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "montant_total": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^-?[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$"
+              }
+            ]
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "en_attente",
+              "confirmee",
+              "en_preparation",
+              "expediee",
+              "livree",
+              "annulee"
+            ]
+          },
+          "adresse_livraison": {
+            "type": "object",
+            "properties": {
+              "nom_destinataire": {
+                "type": "string"
+              },
+              "rue": {
+                "type": "string"
+              },
+              "ville": {
+                "type": "string"
+              },
+              "code_postal": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pays": {
+                "type": "string"
+              },
+              "telephone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "nom_destinataire",
+              "rue",
+              "ville",
+              "code_postal",
+              "pays",
+              "telephone"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ligne_commande": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ligne_commande"
+            },
+            "description": "Included by OrderService for details when selected."
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "boutique_id",
+          "montant_total",
+          "statut",
+          "adresse_livraison",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ligne_commande": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "commande_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "produit_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nom_produit": {
+            "type": "string"
+          },
+          "quantite": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "prix_unitaire": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^-?[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "commande_id",
+          "produit_id",
+          "nom_produit",
+          "quantite",
+          "prix_unitaire",
+          "created_at"
+        ]
+      },
+      "ligne_panier": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "panier_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "produit_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantite": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "produit": {
+            "description": "Optional embed. Null when product row is unavailable through RLS.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "nom": {
+                "type": "string"
+              },
+              "prix": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$"
+                  }
+                ]
+              },
+              "stock": {
+                "type": "integer"
+              },
+              "actif": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "panier_id",
+          "produit_id",
+          "quantite",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "notification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "utilisateur_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "titre": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "reference_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "est_lue": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "utilisateur_id",
+          "titre",
+          "message",
+          "type",
+          "reference_id",
+          "est_lue",
+          "created_at"
+        ]
+      },
+      "panier": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "client_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ligne_panier": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ligne_panier"
+            },
+            "description": "Included by CartService when selected."
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "produit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "boutique_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "categorie_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prix": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^-?[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$"
+              }
+            ]
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actif": {
+            "type": "boolean"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "boutique": {
+            "description": "Included only when selected. Fields follow the requested projection.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "artisan_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "nom": {
+                "type": "string"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ville": {
+                "type": "string"
+              },
+              "logo_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "image_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "statut": {
+                "type": "string",
+                "enum": [
+                  "en_attente",
+                  "approuvee",
+                  "refusee"
+                ]
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "boutique_id",
+          "categorie_id",
+          "nom",
+          "description",
+          "prix",
+          "stock",
+          "image_url",
+          "created_at",
+          "actif",
+          "updated_at"
+        ]
+      },
+      "profile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "nom",
+          "role"
+        ]
+      },
+      "AuthUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "user_metadata": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "AuthSession": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "expires_in": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "token_type": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/AuthUser"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in",
+          "user"
+        ]
+      },
+      "DatabaseError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "AuthError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "error_code": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "error_description": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    }
+  }
+}

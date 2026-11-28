@@ -1,0 +1,12 @@
+schema_name,table_name,rls_enabled,rls_forced
+public,adresse,true,false
+public,avis,true,false
+public,boutique,true,false
+public,categorie,true,false
+public,commande,true,false
+public,ligne_commande,true,false
+public,ligne_panier,true,false
+public,notification,true,false
+public,panier,true,false
+public,produit,true,false
+public,profile,true,false

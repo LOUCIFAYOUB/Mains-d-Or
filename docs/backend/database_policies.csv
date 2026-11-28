@@ -1,0 +1,88 @@
+schemaname,tablename,policyname,permissive,roles,cmd,using_condition,with_check_condition
+public,adresse,Clients can create their own addresses,PERMISSIVE,{authenticated},INSERT,null,"((client_id = auth.uid()) AND (EXISTS ( SELECT 1
+   FROM profile
+  WHERE ((profile.id = auth.uid()) AND (profile.role = 'client'::text)))))"
+public,adresse,Clients can delete their own addresses,PERMISSIVE,{authenticated},DELETE,(client_id = auth.uid()),null
+public,adresse,Clients can update their own addresses,PERMISSIVE,{authenticated},UPDATE,(client_id = auth.uid()),(client_id = auth.uid())
+public,adresse,Clients can view their own addresses,PERMISSIVE,{authenticated},SELECT,(client_id = auth.uid()),null
+public,avis,Clients can create reviews for purchased products,PERMISSIVE,{authenticated},INSERT,null,"((client_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1
+   FROM profile
+  WHERE ((profile.id = ( SELECT auth.uid() AS uid)) AND (profile.role = 'client'::text)))) AND client_a_achete_produit(client_id, produit_id))"
+public,avis,Everyone can view reviews,PERMISSIVE,"{anon,authenticated}",SELECT,true,null
+public,boutique,Admins can view all shops,PERMISSIVE,{authenticated},SELECT,"(EXISTS ( SELECT 1
+   FROM profile
+  WHERE ((profile.id = auth.uid()) AND (profile.role = 'admin'::text))))",null
+public,boutique,Artisans can create their own shop,PERMISSIVE,{authenticated},INSERT,null,"((auth.uid() = artisan_id) AND (statut = 'en_attente'::text) AND (EXISTS ( SELECT 1
+   FROM profile
+  WHERE ((profile.id = auth.uid()) AND (profile.role = 'artisan'::text)))))"
+public,boutique,Artisans can update their own shop,PERMISSIVE,{authenticated},UPDATE,"((auth.uid() = artisan_id) AND (EXISTS ( SELECT 1
+   FROM profile
+  WHERE ((profile.id = auth.uid()) AND (profile.role = 'artisan'::text)))))",(auth.uid() = artisan_id)
+public,boutique,Artisans can view their own shop,PERMISSIVE,{authenticated},SELECT,(auth.uid() = artisan_id),null
+public,boutique,Everyone can view approved shops,PERMISSIVE,"{anon,authenticated}",SELECT,(statut = 'approuvee'::text),null
+public,categorie,Everyone can view categories,PERMISSIVE,"{anon,authenticated}",SELECT,true,null
+public,commande,Admins can view all orders,PERMISSIVE,{authenticated},SELECT,"(EXISTS ( SELECT 1
+   FROM profile
+  WHERE ((profile.id = auth.uid()) AND (profile.role = 'admin'::text))))",null
+public,commande,Artisans can view their shop orders,PERMISSIVE,{authenticated},SELECT,"(EXISTS ( SELECT 1
+   FROM boutique b
+  WHERE ((b.id = commande.boutique_id) AND (b.artisan_id = auth.uid()))))",null
+public,commande,Clients can view their own orders,PERMISSIVE,{authenticated},SELECT,(client_id = auth.uid()),null
+public,ligne_commande,Admins can view all order items,PERMISSIVE,{authenticated},SELECT,"(EXISTS ( SELECT 1
+   FROM profile
+  WHERE ((profile.id = auth.uid()) AND (profile.role = 'admin'::text))))",null
+public,ligne_commande,Artisans can view their shop order items,PERMISSIVE,{authenticated},SELECT,"(EXISTS ( SELECT 1
+   FROM (commande c
+     JOIN boutique b ON ((b.id = c.boutique_id)))
+  WHERE ((c.id = ligne_commande.commande_id) AND (b.artisan_id = auth.uid()))))",null
+public,ligne_commande,Clients can view their order items,PERMISSIVE,{authenticated},SELECT,"(EXISTS ( SELECT 1
+   FROM commande c
+  WHERE ((c.id = ligne_commande.commande_id) AND (c.client_id = auth.uid()))))",null
+public,ligne_panier,Clients can add cart items,PERMISSIVE,{authenticated},INSERT,null,"((EXISTS ( SELECT 1
+   FROM panier
+  WHERE ((panier.id = ligne_panier.panier_id) AND (panier.client_id = auth.uid())))) AND (EXISTS ( SELECT 1
+   FROM (produit p
+     JOIN boutique b ON ((b.id = p.boutique_id)))
+  WHERE ((p.id = ligne_panier.produit_id) AND (b.statut = 'approuvee'::text) AND (p.stock >= ligne_panier.quantite)))))"
+public,ligne_panier,Clients can delete cart items,PERMISSIVE,{authenticated},DELETE,"(EXISTS ( SELECT 1
+   FROM panier
+  WHERE ((panier.id = ligne_panier.panier_id) AND (panier.client_id = auth.uid()))))",null
+public,ligne_panier,Clients can update cart items,PERMISSIVE,{authenticated},UPDATE,"(EXISTS ( SELECT 1
+   FROM panier
+  WHERE ((panier.id = ligne_panier.panier_id) AND (panier.client_id = auth.uid()))))","((EXISTS ( SELECT 1
+   FROM panier
+  WHERE ((panier.id = ligne_panier.panier_id) AND (panier.client_id = auth.uid())))) AND (EXISTS ( SELECT 1
+   FROM (produit p
+     JOIN boutique b ON ((b.id = p.boutique_id)))
+  WHERE ((p.id = ligne_panier.produit_id) AND (b.statut = 'approuvee'::text) AND (p.stock >= ligne_panier.quantite)))))"
+public,ligne_panier,Clients can view their cart items,PERMISSIVE,{authenticated},SELECT,"(EXISTS ( SELECT 1
+   FROM panier
+  WHERE ((panier.id = ligne_panier.panier_id) AND (panier.client_id = auth.uid()))))",null
+public,notification,Users can mark notifications as read,PERMISSIVE,{authenticated},UPDATE,(utilisateur_id = ( SELECT auth.uid() AS uid)),(utilisateur_id = ( SELECT auth.uid() AS uid))
+public,notification,Users can view their notifications,PERMISSIVE,{authenticated},SELECT,(utilisateur_id = ( SELECT auth.uid() AS uid)),null
+public,panier,Clients can create their own cart,PERMISSIVE,{authenticated},INSERT,null,"((client_id = auth.uid()) AND (EXISTS ( SELECT 1
+   FROM profile
+  WHERE ((profile.id = auth.uid()) AND (profile.role = 'client'::text)))))"
+public,panier,Clients can view their own cart,PERMISSIVE,{authenticated},SELECT,(client_id = auth.uid()),null
+public,produit,Admins can view all products,PERMISSIVE,{authenticated},SELECT,"(EXISTS ( SELECT 1
+   FROM profile
+  WHERE ((profile.id = auth.uid()) AND (profile.role = 'admin'::text))))",null
+public,produit,Artisans can create their own products,PERMISSIVE,{authenticated},INSERT,null,"((EXISTS ( SELECT 1
+   FROM boutique b
+  WHERE ((b.id = produit.boutique_id) AND (b.artisan_id = auth.uid()) AND (b.statut = 'approuvee'::text)))) AND (EXISTS ( SELECT 1
+   FROM profile
+  WHERE ((profile.id = auth.uid()) AND (profile.role = 'artisan'::text)))))"
+public,produit,Artisans can update their own products,PERMISSIVE,{authenticated},UPDATE,"((EXISTS ( SELECT 1
+   FROM boutique b
+  WHERE ((b.id = produit.boutique_id) AND (b.artisan_id = auth.uid())))) AND (EXISTS ( SELECT 1
+   FROM profile
+  WHERE ((profile.id = auth.uid()) AND (profile.role = 'artisan'::text)))))","(EXISTS ( SELECT 1
+   FROM boutique b
+  WHERE ((b.id = produit.boutique_id) AND (b.artisan_id = auth.uid()) AND (b.statut = 'approuvee'::text))))"
+public,produit,Artisans can view their own products,PERMISSIVE,{authenticated},SELECT,"(EXISTS ( SELECT 1
+   FROM boutique b
+  WHERE ((b.id = produit.boutique_id) AND (b.artisan_id = auth.uid()))))",null
+public,produit,Everyone can view approved shop products,PERMISSIVE,"{anon,authenticated}",SELECT,"(EXISTS ( SELECT 1
+   FROM boutique b
+  WHERE ((b.id = produit.boutique_id) AND (b.statut = 'approuvee'::text))))",null
+public,profile,Users can view their own profile,PERMISSIVE,{authenticated},SELECT,(auth.uid() = id),null
