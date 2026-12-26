@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
+
+import '../../data/service/image_service.dart';
+import '../../domain/model/marketplace_images.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/service/boutique_service.dart';
 import '../../data/service/category_service.dart';
 import '../../data/service/product_service.dart';
+import '../../data/service/review_service.dart';
 import '../../domain/model/boutique.dart';
 import '../../domain/model/catalogue_query.dart';
 import '../../domain/model/category.dart';
 import '../../domain/model/product.dart';
+import '../../domain/model/review.dart';
 import 'catalogue_cubit.dart';
 
 class CatalogueTestScreen extends StatelessWidget {
@@ -16,11 +22,15 @@ class CatalogueTestScreen extends StatelessWidget {
     required this.products,
     required this.boutiques,
     required this.categories,
+    this.reviews,
+    this.accountAction,
   });
 
   final ProductService products;
   final BoutiqueService boutiques;
   final CategoryService categories;
+  final ReviewService? reviews;
+  final Widget? accountAction;
 
   // Small pages make pagination easier to check with the existing test data.
   static const _productTestPageSize = 2;
@@ -32,6 +42,7 @@ class CatalogueTestScreen extends StatelessWidget {
     child: Scaffold(
       appBar: AppBar(
         title: const Text('Test Catalogue'),
+        actions: [?accountAction],
         bottom: const TabBar(
           tabs: [
             Tab(text: 'Products'),
@@ -98,7 +109,7 @@ class CatalogueTestScreen extends StatelessWidget {
               return ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  _CatalogueImage(url: product.imageUrl, size: 180),
+                  CatalogueImage(url: product.imageUrl, size: 180),
                   Text(
                     product.name,
                     style: Theme.of(context).textTheme.titleLarge,
@@ -107,6 +118,24 @@ class CatalogueTestScreen extends StatelessWidget {
                     Text(description),
                   Text('Price: ${product.price}'),
                   Text('Stock: ${product.stock}'),
+                  if (reviews case final service?)
+                    _CatalogueRead<List<Review>>(
+                      load: () => service.list(product.id),
+                      builder: (_, rows) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Reviews'),
+                          if (rows.isEmpty) const Text('No reviews yet.'),
+                          for (final review in rows)
+                            ListTile(
+                              title: Text('${review.rating} / 5'),
+                              subtitle: review.comment == null
+                                  ? null
+                                  : Text(review.comment!),
+                            ),
+                        ],
+                      ),
+                    ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(details.boutique.name),
@@ -142,7 +171,10 @@ class CatalogueTestScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: _CatalogueImage(url: boutique.logoUrl),
+                      leading: CatalogueImage(
+                        url: boutique.logoUrl,
+                        kind: ImageTargetKind.boutiqueLogo,
+                      ),
                       title: Text(boutique.name),
                       subtitle: Text(boutique.city),
                     ),
@@ -307,7 +339,10 @@ class _BoutiqueTab extends StatelessWidget {
           ),
         ),
         tile: (_, boutique) => ListTile(
-          leading: _CatalogueImage(url: boutique.logoUrl),
+          leading: CatalogueImage(
+            url: boutique.logoUrl,
+            kind: ImageTargetKind.boutiqueLogo,
+          ),
           title: Text(boutique.name),
           subtitle: Text(boutique.city),
           onTap: () => onBoutique(boutique),
@@ -323,7 +358,7 @@ class _ProductTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: _CatalogueImage(url: product.imageUrl),
+    leading: CatalogueImage(url: product.imageUrl),
     title: Text(product.name),
     subtitle: Text('Price: ${product.price}'),
     onTap: onTap,
@@ -424,33 +459,80 @@ class _ReadError extends StatelessWidget {
   );
 }
 
-class _CatalogueImage extends StatelessWidget {
-  const _CatalogueImage({required this.url, this.size = 40});
-
+class CatalogueImage extends StatefulWidget {
+  const CatalogueImage({
+    super.key,
+    required this.url,
+    this.size = 40,
+    this.kind = ImageTargetKind.product,
+  });
   final String? url;
   final double size;
+  final ImageTargetKind kind;
+  @override
+  State<CatalogueImage> createState() => _CatalogueImageState();
+}
+
+class _CatalogueImageState extends State<CatalogueImage> {
+  Future<Uri?>? _signed;
+  bool retried = false;
+  @override
+  void didUpdateWidget(CatalogueImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url || oldWidget.kind != widget.kind) {
+      _signed = null;
+      retried = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final uri = Uri.tryParse(url ?? '');
-    if (uri == null ||
-        !uri.hasAuthority ||
-        !['http', 'https'].contains(uri.scheme)) {
-      return SizedBox(
-        width: size,
-        height: size,
-        child: const Icon(Icons.image_outlined),
+    final path = widget.url ?? '';
+    final uri = Uri.tryParse(path);
+    final fallback = SizedBox.square(
+      dimension: widget.size,
+      child: const Icon(Icons.image_outlined),
+    );
+    final service = context.read<ImageService?>();
+    Widget show(Uri? value, {bool signed = false}) {
+      if (value == null ||
+          value.scheme != 'https' ||
+          value.host.isEmpty ||
+          value.userInfo.isNotEmpty) {
+        return fallback;
+      }
+      return Image.network(
+        value.toString(),
+        width: widget.size,
+        height: widget.size,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) {
+          if (signed && !retried && service != null) {
+            retried = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted && widget.url == path) {
+                setState(() {
+                  _signed = service.resolve(widget.kind, path, force: true);
+                });
+              }
+            });
+          }
+          return SizedBox.square(
+            dimension: widget.size,
+            child: const Icon(Icons.broken_image_outlined),
+          );
+        },
       );
     }
-    return Image.network(
-      uri.toString(),
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      errorBuilder: (_, _, _) => SizedBox(
-        width: size,
-        height: size,
-        child: const Icon(Icons.broken_image_outlined),
+
+    if (path.isEmpty || uri == null || uri.hasScheme || service == null) {
+      return show(uri);
+    }
+    return FutureBuilder<Uri?>(
+      future: _signed ??= service.resolve(widget.kind, path),
+      builder: (_, snapshot) => show(
+        snapshot.connectionState == ConnectionState.done ? snapshot.data : null,
+        signed: true,
       ),
     );
   }

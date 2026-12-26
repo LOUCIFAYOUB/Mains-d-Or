@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Main d'Or - API Validation",
-    "description": "Marketplace API contract and isolated security tests. The default run sends only public catalogue reads. See docs/api/README.md for input, fixture and mode requirements.",
+    "description": "Marketplace API contract and isolated security tests. The default run sends only public catalogue reads. See docs/api/README.md for input, fixture and mode requirements.\n\nGuest access is the launch default. Use the project publishable key only for public catalogue reads. Guest browsing creates no Auth account. Protected actions require a verified session and profile; a pending destination never replays a mutation. Artisan conversion and private Storage signing are not enabled pending verified contracts.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -1376,7 +1376,7 @@
                     }
                   ]
                 },
-                "description": "Lists categories sorted by name with ID as tie-breaker.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Lists categories sorted by name with ID as tie-breaker.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -1429,7 +1429,7 @@
                     }
                   ]
                 },
-                "description": "Lists approved boutiques.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Lists approved boutiques.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -1478,7 +1478,7 @@
                     }
                   ]
                 },
-                "description": "Looks up one approved boutique. Missing or hidden rows return an empty array.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Looks up one approved boutique. Missing or hidden rows return an empty array.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -1535,7 +1535,7 @@
                     }
                   ]
                 },
-                "description": "Performs a case-insensitive literal substring search on boutique name.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Performs a case-insensitive literal substring search on boutique name.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -1592,7 +1592,7 @@
                     }
                   ]
                 },
-                "description": "Lists active products from approved boutiques.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Lists active products from approved boutiques.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -1653,7 +1653,7 @@
                     }
                   ]
                 },
-                "description": "Looks up an active product and returns its approved boutique.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Looks up an active product and returns its approved boutique.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -1714,7 +1714,7 @@
                     }
                   ]
                 },
-                "description": "Lists active products for one approved boutique.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Lists active products for one approved boutique.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -1775,7 +1775,7 @@
                     }
                   ]
                 },
-                "description": "Performs a case-insensitive literal substring search on product name.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Performs a case-insensitive literal substring search on product name.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -1836,7 +1836,7 @@
                     }
                   ]
                 },
-                "description": "Matches one category FK.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Matches one category FK.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -1897,7 +1897,7 @@
                     }
                   ]
                 },
-                "description": "Matches inclusive price bounds and uses ID to break equal-price ties.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Matches inclusive price bounds and uses ID to break equal-price ties.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -1958,7 +1958,7 @@
                     }
                   ]
                 },
-                "description": "Matches the full boutique city case-insensitively after trimming and escaping.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Matches the full boutique city case-insensitively after trimming and escaping.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -2031,7 +2031,7 @@
                     }
                   ]
                 },
-                "description": "Combines keyword, category, price and exact city before pagination.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Combines keyword, category, price and exact city before pagination.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -2088,7 +2088,7 @@
                     }
                   ]
                 },
-                "description": "Fetches two display rows plus one lookahead row. Captures cursor only if more rows exist.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Fetches two display rows plus one lookahead row. Captures cursor only if more rows exist.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -2149,7 +2149,7 @@
                     }
                   ]
                 },
-                "description": "Uses id greater than the last displayed ID. Requires page one in the same run or an explicit local cursor.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Uses id greater than the last displayed ID. Requires page one in the same run or an explicit local cursor.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -2210,7 +2210,7 @@
                     }
                   ]
                 },
-                "description": "Checks a logically empty result using mutually exclusive stock predicates.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Checks a logically empty result using mutually exclusive stock predicates.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,
@@ -2681,7 +2681,7 @@
                     "ajouter_au_panier"
                   ]
                 },
-                "description": "Adds to the existing quantity after checking active product, approved boutique and stock. Requires an existing cart.\n\nRun mode `isolated`. Identity `client`. Expected status 204.\n\nJSON body template\n\n```json\n{\n  \"p_produit_id\": \"{{product_id}}\",\n  \"p_quantite\": \"{{quantity}}\"\n}\n```",
+                "description": "Adds to the existing quantity after checking active product, approved boutique and stock. First-add cart creation is reported but unverified. Older deployments may reject a missing cart.\n\nRun mode `isolated`. Identity `client`. Expected status 204.\n\nJSON body template\n\n```json\n{\n  \"p_produit_id\": \"{{product_id}}\",\n  \"p_quantite\": \"{{quantity}}\"\n}\n```",
                 "body": {
                   "mode": "raw",
                   "raw": "{{_request_json}}",
@@ -2807,7 +2807,7 @@
         },
         {
           "name": "Blocked or conditional operations",
-          "description": "First-use cart initialization is blocked. Use an existing dedicated fixture cart. All cart mutations use RPC.",
+          "description": "First-use initialization is reported. Verify only with an isolated fixture. All cart mutations use RPC.",
           "item": []
         }
       ]
@@ -4617,7 +4617,7 @@
                     }
                   ]
                 },
-                "description": "Reads public reviews for one product ID. The export has a public review policy independent of product visibility.\n\nRun mode `public`. Identity `anon`. Expected status 200."
+                "description": "Reads public reviews for one product ID. The export has a public review policy independent of product visibility.\n\nRun mode `public`. Identity `anon`. Expected status 200.\n\nGuest storefront request. Use apikey only; no session, user bearer or profile is required."
               },
               "protocolProfileBehavior": {
                 "disableCookies": true,

@@ -1,5 +1,12 @@
 # API endpoint reference
 
+## December 2026 contract status
+
+This update supersedes older provisioning assumptions below. The revised PDF was unavailable. The teammate reports first-add cart creation with unchanged RPCs, immediate single-role client conversion via `devenir_artisan()` with an empty cart and no active orders, retained history and separate admin boutique approval. Confirm the definition, response, execution grants, history access and business checks before enabling conversion. No new operation was added to the executable collection.
+
+The reported private buckets are `images-produits` and `images-boutiques`. Store relative paths, sign for display and validate JPEG, PNG or WebP up to 5,242,880 bytes. Confirm anonymous signing on an approved fixture, owner paths, binding permissions and cleanup before enabling writes. Address, boutique, product, price, stock, activation and notification updates remain conditional on effective grants. Verify inactive-product RLS, profile UPDATE and sensitive columns separately. Client cancellation, review and product deletion remain unsupported.
+
+
 All paths are relative to the selected Supabase project URL. `anon` sends only the project `apikey`; the other roles send a user JWT in `Authorization: Bearer …` as well. JSON bodies use `Content-Type: application/json`. PostgREST requests select rows through the caller’s grants and RLS. The Flutter service mapping is in [Frontend integration](frontend-integration.md). Review the [error guide](README.md#error-handling) for non-success statuses.
 
 `{{…}}` denotes a local Postman input. Integer IDs and quantities in JSON bodies are sent as numbers. `return=representation` requests a row array after the mutation. A missing or invisible filtered resource yields `200 []` in the array form.
@@ -672,7 +679,7 @@ Expected response `200`. JSON array of rows from `ligne_panier`.
 
 `POST /rest/v1/rpc/ajouter_au_panier` · Caller `client` · Run mode `isolated`
 
-Adds to the existing quantity after checking active product, approved boutique and stock. Requires an existing cart.
+Adds to the existing quantity after checking active product, approved boutique and stock. First-add cart creation is reported but unverified. Older deployments may reject a missing cart.
 
 ```json
 {
@@ -1780,7 +1787,7 @@ The seven exported application functions require authenticated `EXECUTE`. PostgR
 
 | RPC | Body fields | Caller and effect | Result |
 |---|---|---|---|
-| `ajouter_au_panier` | `p_produit_id` bigint, `p_quantite` integer | Client with an existing cart, active product in approved boutique, sufficient stock | `204` |
+| `ajouter_au_panier` | `p_produit_id` bigint, `p_quantite` integer | Client, active product in approved boutique, sufficient stock | `204` |
 | `modifier_quantite_panier` | `p_produit_id` bigint, `p_quantite` integer | Client with that cart line, positive quantity within current stock | `204` |
 | `supprimer_du_panier` | `p_produit_id` bigint | Client removes an own cart line | `204` |
 | `valider_panier` | `p_adresse_id` bigint | Client with a non-empty own cart and own address. Creates one order per boutique atomically | `204` |

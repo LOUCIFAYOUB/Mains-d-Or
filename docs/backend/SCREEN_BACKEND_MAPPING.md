@@ -23,3 +23,28 @@ The fetched frontend contains LoginScreen, RegisterScreen and HomeScreenPlacehol
 | Image controls | MarketplaceImages contract | Existing image URLs or validate file type and size locally | Placeholder for unavailable image. Upload progress comes after Storage wiring | Display ready. Upload, replacement, deletion and additional images need approved Storage and schema |
 
 See the [Flutter service and state reference](../api/frontend-integration.md) and [database handoff](DATABASE_HANDOFF.md).
+
+## Guest-first screen behavior
+
+The public home, catalogue, categories, search, filters, details, images where permitted, and public review lists pass through without auth or profile prerequisites. The home CTA may offer sign-in without requiring it.
+
+| Intent | Guard result before login | Authorized continuation |
+|---|---|---|
+| Add to cart or checkout | `authenticationRequired` | Reopen the selected product/cart or checkout confirmation. Validate the current item, cart and address before the user submits |
+| Address book, history, review publish | `authenticationRequired` | Verified client only. Recheck ownership and review eligibility through the backend |
+| Notifications | `authenticationRequired` | Verified profile of any known role. Mark-read remains grant-gated |
+| Create boutique | `authenticationRequired` | Verified artisan opens boutique creation. Client sees `conversionRequired` and conversion remains blocked |
+| Admin destinations | `authenticationRequired` | Verified admin only |
+| Private bucket image | No login prompt | Render a placeholder if an authorized existing URL is unavailable or expires. Guest signing remains disabled until the object mapping and policies are approved |
+
+[Guest router contract](FRONTEND_INTEGRATION_PLAN.md#guest-first-router-contract)
+
+## December integration contract
+
+Keep the existing frontend theme and forms. Replace the frontend AuthBloc wiring with one app-scoped AuthCubit. Mount the public catalogue at / with createPublicCatalogueClient, provide ImageService.public(publicClient) above the router and use CatalogueImage with the product, boutiqueLogo or boutiqueImage kind. Never pass session clients to the public image cache. Relative paths are signed for five minutes and refreshed on lookup in the last 30 seconds. A load failure permits one forced refresh before fallback. Anonymous signing remains unverified.
+
+Use MarketplaceNavigation.request and resume for protected destinations. Return to the selected screen only after server profile validation. Never replay the action. For boutiqueOnboarding, conversionRequired opens the confirmation explanation. ConversionCubit.convert requires explicit consent and defaults to contractRequired. Never assign a role from a button or RPC response. Rebuild private features after profile refresh and return to / on logout.
+
+Keep CartCubit, client OrderHistoryCubit and CheckoutCubit together for the account lifetime. A successful empty read yields Cart.empty with null ID and timestamps. Call add normally. During uncertain checkout show order history, disable submission while needsRecovery is true and call recover() on explicit review. Both reads must succeed. Require a separate deliberate checkout tap. This in-memory lock cannot guarantee idempotency across app restarts. Reload both views when restoring an interrupted session.
+
+Conditional edit flags stay false in production. Bind isSubmitting, failure, mutationCompleted and refreshed data separately. A committed write followed by a failed read calls for refresh only.

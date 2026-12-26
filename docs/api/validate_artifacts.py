@@ -128,6 +128,17 @@ for group in folders:
                 role = "anon" if metadata["r"] == "anon" else "authenticated"
                 check((table, role, db_methods[method]) in permissions, f"Missing exported table grant: {name}")
 
+for method, path in operation_pairs:
+    check('devenir_artisan' not in path and not path.startswith('/storage/'),
+          f'Unverified operation in OpenAPI: {method} {path}')
+for item in requests:
+    raw = item['request']['url']['raw']
+    check('devenir_artisan' not in raw and '/storage/' not in raw,
+          'Unverified conversion or storage request')
+    if item['name'] == 'cart-add':
+        check('First-add cart creation is reported' in item['request']['description'],
+              'Missing first-use contract caveat')
+
 markdown = list(HERE.glob("*.md"))
 for document in markdown:
     content = document.read_text(encoding="utf-8")

@@ -42,6 +42,12 @@ class CartItem {
 }
 
 class Cart {
+  const Cart.empty(this.clientId)
+    : id = null,
+      createdAt = null,
+      updatedAt = null,
+      items = const [];
+
   Cart.fromJson(Map<String, dynamic> json, Iterable<CartItem> items)
     : id = json['id'] as int,
       clientId = json['client_id'] as String,
@@ -49,10 +55,10 @@ class Cart {
       updatedAt = DateTime.parse(json['updated_at'] as String),
       items = List.unmodifiable(items);
 
-  final int id;
+  final int? id;
   final String clientId;
-  final DateTime createdAt;
-  final DateTime updatedAt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
   final List<CartItem> items;
 
   /// Current price estimate. A missing price makes the total unknown.

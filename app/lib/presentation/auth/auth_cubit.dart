@@ -11,6 +11,16 @@ enum ProfileStatus { idle, loading, ready, missing, unknownRole, failed }
 
 enum AuthNotice { confirmEmail, resetEmailRequested, passwordUpdated }
 
+enum SessionPhase {
+  restoring,
+  guest,
+  authenticating,
+  profileLoading,
+  verified,
+  authFailed,
+  profileUnavailable,
+}
+
 class AuthViewState {
   const AuthViewState({
     this.user,
@@ -20,6 +30,7 @@ class AuthViewState {
     this.failure,
     this.notice,
     this.requiresPasswordUpdate = false,
+    this.isRestoringSession = true,
   });
 
   final User? user;
@@ -29,8 +40,22 @@ class AuthViewState {
   final AuthFailure? failure;
   final AuthNotice? notice;
   final bool requiresPasswordUpdate;
+  final bool isRestoringSession;
 
   bool get isAuthenticated => user != null;
+
+  SessionPhase get phase {
+    if (isRestoringSession) return SessionPhase.restoring;
+    if (isSubmitting) return SessionPhase.authenticating;
+    if (failure != null && user == null) return SessionPhase.authFailed;
+    if (user == null) return SessionPhase.guest;
+    return switch (profileStatus) {
+      ProfileStatus.idle ||
+      ProfileStatus.loading => SessionPhase.profileLoading,
+      ProfileStatus.ready => SessionPhase.verified,
+      _ => SessionPhase.profileUnavailable,
+    };
+  }
 }
 
 class AuthCubit extends Cubit<AuthViewState> {
@@ -194,6 +219,7 @@ class AuthCubit extends Cubit<AuthViewState> {
         failure: _failure,
         notice: _notice,
         requiresPasswordUpdate: _recoveringUserId != null,
+        isRestoringSession: false,
       ),
     );
   }

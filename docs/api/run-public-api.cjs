@@ -52,7 +52,20 @@ async function discover() {
     env.min_price = '0';
     env.max_price = String(Math.max(100000, Math.ceil(Number(fixture.prix))));
   }
-  return {fixture, visibleSample: rows.length};
+  let boutiqueFixture = fixture && fixture.boutique;
+  if (!boutiqueFixture) {
+    const response = await get('/rest/v1/boutique', {
+      select: 'id,nom', statut: 'eq.approuvee', order: 'id.asc', limit: '3',
+    });
+    if (response.code !== 200) throw new Error('Discovery HTTP ' + response.code);
+    boutiqueFixture = response.json().find((row) => row.nom.trim() && !/[*\x00]/.test(row.nom));
+  }
+  if (boutiqueFixture) env.boutique_id = String(boutiqueFixture.id);
+  const boutiqueKeyword = boutiqueFixture?.nom.trim();
+  return {fixture, boutiqueFixture,
+    boutiqueKeyword: boutiqueKeyword && (boutiqueKeyword.toLowerCase() === boutiqueKeyword
+      ? boutiqueKeyword.toUpperCase() : boutiqueKeyword.toLowerCase()),
+    visibleSample: rows.length};
 }
 
 function assertion(condition) {
@@ -64,7 +77,7 @@ async function run() {
   let passed = 0, failed = 0, skipped = 0, assertions = 0;
   try {
     if (!origin || !key) throw new Error('Publishable configuration unavailable');
-    const {fixture, visibleSample} = await discover();
+    const {fixture, boutiqueFixture, boutiqueKeyword, visibleSample} = await discover();
     lines.push('Visible product sample: ' + visibleSample + '. Combined fixture: ' + (fixture ? 'selected' : 'unavailable') + '.', '');
     const runLocal = {};
     for (const folder of collection.item) {
@@ -75,7 +88,7 @@ async function run() {
         const tests = new Map();
         const pm = {
           info: {requestName: item.name},
-          environment: {get: (k) => env[k]},
+          environment: {get: (k) => k === 'keyword' && item.name === 'catalogue-boutique-search' ? boutiqueKeyword : env[k]},
           variables: {get: (k) => local[k], set: (k, v) => local[k] = v},
           execution: {skipRequest: () => { skip = true; }},
           expect: (value) => ({to: {equal: (expected) => assertion(value === expected)}}),
@@ -94,22 +107,20 @@ async function run() {
         }
         const replace = (value) => value.replace(/\{\{(\w+)\}\}/g, (_, k) => {
           if (local[k] === undefined) throw new Error('Missing request variable');
-          return k === 'keyword_contains' && item.name === 'catalogue-boutique-search'
-            ? encodeURIComponent('%' + fixture.boutique.nom.trim().replace(/[\\%_]/g, '\\return local[k];') + '%')
-            : local[k];
+          return local[k];
         });
         const params = Object.fromEntries((item.request.url.query ?? []).map(({key, value}) => [
           key, decodeURIComponent(replace(value)),
         ]));
         const route = '/' + item.request.url.path.join('/');
         pm.response = await get(route, params);
-        if (item.name === 'catalogue-boutique-search' && fixture) local.keyword = fixture.boutique.nom.trim();
         post(pm);
         if (item.name === 'catalogue-page-one') runLocal.catalogue_cursor = local.catalogue_cursor;
-        if (fixture && /^catalogue-(?:product-detail|product-search|city-filter|combined|category-filter|boutique-products|boutique-detail|boutique-search)$/.test(item.name) &&
-            pm.response.code === 200) {
-          const expected = item.name.startsWith('catalogue-boutique-') && item.name !== 'catalogue-boutique-products'
-            ? fixture.boutique.id : fixture.id;
+        const expected = /^catalogue-boutique-(detail|search)$/.test(item.name)
+          ? boutiqueFixture?.id
+          : /^catalogue-(product-detail|product-search|city-filter|combined|category-filter|boutique-products)$/.test(item.name)
+            ? fixture?.id : null;
+        if (expected != null && pm.response.code === 200) {
           pm.test('Known public fixture was returned', () => assertion(pm.response.json().some((row) => row.id === expected)));
         }
         assertions += tests.size;

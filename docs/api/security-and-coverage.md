@@ -1,5 +1,12 @@
 # Security and API coverage
 
+## December 2026 contract status
+
+This update supersedes older provisioning assumptions below. The revised PDF was unavailable. The teammate reports first-add cart creation with unchanged RPCs, immediate single-role client conversion via `devenir_artisan()` with an empty cart and no active orders, retained history and separate admin boutique approval. Confirm the definition, response, execution grants, history access and business checks before enabling conversion. No new operation was added to the executable collection.
+
+The reported private buckets are `images-produits` and `images-boutiques`. Store relative paths, sign for display and validate JPEG, PNG or WebP up to 5,242,880 bytes. Confirm anonymous signing on an approved fixture, owner paths, binding permissions and cleanup before enabling writes. Address, boutique, product, price, stock, activation and notification updates remain conditional on effective grants. Verify inactive-product RLS, profile UPDATE and sensitive columns separately. Client cancellation, review and product deletion remain unsupported.
+
+
 ## Authorization matrix
 
 Permissions below describe the approved application contract. Exported policies and grants still need negative tests using distinct user JWTs in an isolated project. In particular, column grants were absent from the export.
@@ -28,13 +35,13 @@ An admin in this matrix is an ordinary authenticated user with the application r
 | Profiles | `ProfileService`, typed `Profile` and roles | Own profile read | Profile update, avatar, role edits |
 | Catalogue | `ProductService`, `BoutiqueService`, `CategoryService`, catalogue Cubits | Public reads, details, case-insensitive searches, filters, ID cursor and server sorting | Flutter exposes ID sorting. Price sorting exists in the HTTP examples. Generic anonymous product REST visibility relies on an RLS fix |
 | Addresses | `AddressService`, `AddressCubit` | Own read, insertion, deletion and ownership check | Verify UPDATE column grants for PATCH |
-| Cart | `CartService`, `CartCubit` | Own cart/line reads, add/set/remove RPC on existing carts. Server validates stock. Client can compute display totals | Initialize the first cart inside the add RPC. Missing embedded product means unavailable |
+| Cart | `CartService`, `CartCubit` | Own cart/line reads, first-add RPC and existing-cart operations. Server validates stock. Client can compute display totals | Verify reported initialization in the add RPC. Missing embedded product means unavailable |
 | Orders | `OrderService`, history/detail/checkout Cubits | Checkout, own history, order/line detail and status. Artisan/admin transition RPC | Buyer cancellation and isolated confirmation of stock, snapshots and transitions |
 | Artisan | `ArtisanService`, boutique/product/dashboard Cubits | Own boutique and products, pending boutique request, product insert under approved boutique, received orders, allowed status changes, low-stock listing and scoped order count | Confirm descriptive boutique and product write grants. Define deactivation, deletion and period-based revenue |
 | Admin | `AdminService`, `AdminBoutiquesCubit`, admin order Cubits | Read authorized shops, products and orders. Approve/refuse and allowed status transitions | Define moderation if required. No boutique suspension contract |
 | Reviews | `ReviewService`, `ReviewCubit` | Public product reviews, delivered-purchase eligibility RPC, unique eligible insert | Editing and deletion policies |
 | Notifications | `NotificationService`, `NotificationCubit` | Own read, unread list and exact unread count | Verify UPDATE on `est_lue` and restriction of other columns. Push delivery is outside the snapshot |
-| Storage | Catalogue displays stored URLs when supplied | Existing URL fields on product and boutique rows | Buckets, owner policies, path rules, limit configuration, replacement and deletion lifecycle. Avatar and multiple image support need schema work |
+| Storage | ImageService signs relative paths with a session-free client | Existing URL fields on product and boutique rows | Buckets, owner policies, path rules, limit configuration, replacement and deletion lifecycle. Avatar and multiple image support need schema work |
 
 ## Security findings from the metadata
 

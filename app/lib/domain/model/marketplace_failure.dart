@@ -6,6 +6,7 @@ enum MarketplaceFailure implements Exception {
   invalidResponse('Could not read the marketplace response.'),
   missing('This item is unavailable.'),
   missingCart('Your cart has not been initialized.'),
+  reviewOrders('Check your orders and refresh before checking out again.'),
   emptyCart('Add a product before checking out.'),
   requestInProgress('Wait for the current checkout to finish.'),
   insufficientStock('The available stock is too low.'),

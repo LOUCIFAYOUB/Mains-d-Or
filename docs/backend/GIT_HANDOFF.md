@@ -1,5 +1,57 @@
 # Git delivery handoff
 
+## Publication review, 26 December 2026
+
+GitHub branch tips were checked with git ls-remote. Local main and origin/main match f24068abb9f30df9db8901bd73d9b85ad4d8bdfd. The earlier delivery is published. The frontend tip remains f9f1850add95839c25353335748aba8edcdfbb5e. The delta below includes pre-existing guest-first work. Review app/lib/main.dart with the frontend owner. No staging, commit, push, merge or rebase was performed.
+
+Exclude root platform folders, lib/, .postman/, postman/, backups, generated output, isolated harnesses, local configuration and all credentials. Review only these paths relative to main.
+
+38 paths
+
+```text
+app/lib/data/service/cart_service.dart
+app/lib/data/service/conversion_service.dart
+app/lib/data/service/image_service.dart
+app/lib/data/service/public_catalogue_client.dart
+app/lib/domain/model/cart.dart
+app/lib/domain/model/marketplace_failure.dart
+app/lib/domain/model/marketplace_images.dart
+app/lib/main.dart
+app/lib/presentation/auth/auth_cubit.dart
+app/lib/presentation/auth/auth_test_app.dart
+app/lib/presentation/auth/marketplace_navigation.dart
+app/lib/presentation/catalogue/catalogue_test_screen.dart
+app/lib/presentation/catalogue/guest_marketplace_app.dart
+app/lib/presentation/marketplace/feature_cubits.dart
+app/lib/presentation/marketplace/marketplace_cubit.dart
+app/test/guest_marketplace_test.dart
+app/test/image_service_test.dart
+app/test/marketplace_cubits_test.dart
+app/test/marketplace_navigation_test.dart
+app/test/marketplace_services_test.dart
+docs/api/NEWMAN_PUBLIC_TEST_REPORT.md
+docs/api/PUBLIC_API_TEST_REPORT.md
+docs/api/database-dependencies.md
+docs/api/endpoints.md
+docs/api/frontend-integration.md
+docs/api/main-dor-api.postman_collection.json
+docs/api/openapi.json
+docs/api/run-newman-public.cjs
+docs/api/run-public-api.cjs
+docs/api/security-and-coverage.md
+docs/api/validate_artifacts.py
+docs/backend/BACKEND_CONTRACT.md
+docs/backend/BACKEND_DELIVERY.md
+docs/backend/BACKEND_PROGRESS.md
+docs/backend/DATABASE_HANDOFF.md
+docs/backend/FRONTEND_INTEGRATION_PLAN.md
+docs/backend/GIT_HANDOFF.md
+docs/backend/SCREEN_BACKEND_MAPPING.md
+```
+
+## Historical November handoff only
+
+
 ## Verified baseline
 
 After fetching origin on 28 November 2026, local main and origin/main both point to `c7d60406f8336ea08f96f34333e9055efa01c504`. The frontend branch points to `f9f1850add95839c25353335748aba8edcdfbb5e` and is two commits ahead of that baseline. Both tips match the preceding audit. The working tree contains the backend delivery and untracked local artifacts. The staging area was empty.

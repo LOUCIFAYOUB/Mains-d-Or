@@ -15,7 +15,7 @@ class CartService {
         .eq('client_id', userId)
         .order('id', ascending: true, referencedTable: 'ligne_panier')
         .maybeSingle();
-    if (row == null) return null;
+    if (row == null) return Cart.empty(userId);
     final lines = row['ligne_panier'] as List<dynamic>;
     return Cart.fromJson(
       row,

@@ -1,4 +1,5 @@
 import '../../data/service/address_service.dart';
+import '../../data/service/conversion_service.dart';
 import '../../data/service/admin_service.dart';
 import '../../data/service/artisan_service.dart';
 import '../../data/service/cart_service.dart';
@@ -147,8 +148,39 @@ class CheckoutCubit extends MarketplaceCubit<void> {
   final CartCubit _cart;
   final OrderHistoryCubit _history;
 
+  bool _needsRecovery = false;
+  bool get needsRecovery => _needsRecovery;
+  @override
+  void onScopeReset() {
+    _needsRecovery = false;
+  }
+
+  Future<void> recover() async {
+    if (!_needsRecovery ||
+        state.isSubmitting ||
+        isClosed ||
+        _cart._checkoutInProgress ||
+        _cart.state.isSubmitting ||
+        _history.state.isSubmitting) {
+      return;
+    }
+    final account = _auth.state.user?.id;
+    await _cart._duringCheckout(() async {
+      await Future.wait([_cart.refresh(), _history.refresh()]);
+      if (!isClosed &&
+          account == _auth.state.user?.id &&
+          _needsRecovery &&
+          _cart.state.status == MarketplaceStatus.ready &&
+          _history.state.status == MarketplaceStatus.ready) {
+        _needsRecovery = false;
+        emit(const MarketplaceState(status: MarketplaceStatus.ready));
+      }
+    });
+  }
+
   Future<void> checkout(int selectedAddressId) => submit(
     () => _cart._duringCheckout(() async {
+      if (_needsRecovery) throw MarketplaceFailure.reviewOrders;
       final account = _auth.state.user?.id;
       Future<void> refreshAfterCheckout() async {
         if (!isClosed && _auth.state.user?.id == account) {
@@ -170,7 +202,11 @@ class CheckoutCubit extends MarketplaceCubit<void> {
       try {
         await _service.checkout(selectedAddressId);
       } on MarketplaceFailure catch (failure) {
-        if (failure == MarketplaceFailure.unavailable) {
+        if (failure == MarketplaceFailure.unavailable ||
+            failure == MarketplaceFailure.invalidResponse) {
+          if (!isClosed && account == _auth.state.user?.id) {
+            _needsRecovery = true;
+          }
           await refreshAfterCheckout();
         }
         rethrow;
@@ -179,6 +215,23 @@ class CheckoutCubit extends MarketplaceCubit<void> {
     }),
     reload: false,
   );
+}
+
+class ConversionCubit extends MarketplaceCubit<void> {
+  ConversionCubit(this.service, this.auth)
+    : super(() async {}, auth: auth, resetOnRoleChange: false);
+  final ConversionService service;
+  final AuthCubit auth;
+
+  Future<void> convert({required bool confirmed}) => submit(() async {
+    final account = auth.state.user?.id;
+    await service.convert(auth.state, confirmed: confirmed);
+    if (account != auth.state.user?.id || isClosed) return;
+    await auth.refreshProfile();
+    if (auth.state.profile?.role != UserRole.artisan) {
+      throw MarketplaceFailure.unavailable;
+    }
+  }, reload: false);
 }
 
 class ArtisanBoutiqueCubit extends MarketplaceCubit<Boutique?> {

@@ -30,13 +30,20 @@ class MarketplaceCubit<T> extends Cubit<MarketplaceState<T>> {
   MarketplaceCubit(
     this._reader, {
     AuthCubit? auth,
+    bool resetOnRoleChange = true,
     this._allowGuestReads = false,
   }) : _auth = auth,
        _accountId = auth?.state.user?.id,
        super(MarketplaceState<T>()) {
+    var role = auth?.state.profile?.role;
     _subscription = auth?.stream.listen((state) {
       final accountId = state.user?.id;
-      if (_closing || accountId == _accountId) return;
+      if (_closing) return;
+      final nextRole = state.profile?.role;
+      final changed = role != null && role != nextRole;
+      role = nextRole;
+      if (accountId == _accountId && !(resetOnRoleChange && changed)) return;
+      onScopeReset();
       _accountId = accountId;
       _generation++;
       emit(MarketplaceState<T>());
@@ -50,6 +57,8 @@ class MarketplaceCubit<T> extends Cubit<MarketplaceState<T>> {
   String? _accountId;
   int _generation = 0;
   bool _closing = false;
+
+  void onScopeReset() {}
 
   bool get _scopeIsCurrent =>
       !_closing && (_auth == null || _auth.state.user?.id == _accountId);

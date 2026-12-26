@@ -1,4 +1,8 @@
 import 'dart:async';
+
+import 'package:main_dor/data/service/conversion_service.dart';
+import 'package:main_dor/domain/model/profile.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +25,7 @@ import 'package:main_dor/presentation/marketplace/marketplace_cubit.dart';
 const _time = '2026-11-25T11:00:00Z';
 
 class _Orders extends Fake implements OrderService {
+  bool offline = false;
   int checkouts = 0;
   int reads = 0;
   MarketplaceFailure? checkoutFailure;
@@ -29,6 +34,7 @@ class _Orders extends Fake implements OrderService {
   @override
   Future<List<MarketplaceOrder>> history({int? afterId}) async {
     reads++;
+    if (offline) throw MarketplaceFailure.unavailable;
     return [];
   }
 
@@ -42,6 +48,14 @@ class _Orders extends Fake implements OrderService {
 
 class _Cart extends Fake implements CartService {
   int reads = 0;
+  int additions = 0;
+  Completer<void>? adding;
+  @override
+  Future<void> add(int productId, int quantity) async {
+    additions++;
+    await adding?.future;
+  }
+
   int removals = 0;
   Cart? cart = Cart.fromJson(
     {'id': 1, 'client_id': 'fixture', 'created_at': _time, 'updated_at': _time},
@@ -116,6 +130,113 @@ void main() {
     await authService.events.close();
   });
 
+  test('first addition refreshes once and ignores duplicate taps', () async {
+    final source = _Cart()..adding = Completer();
+    final filled = source.cart;
+    source.cart = const Cart.empty('fixture');
+    final cart = CartCubit(source, auth);
+    addTearDown(cart.close);
+    await cart.refresh();
+    final pending = cart.add(12, 2);
+    await cart.add(12, 2);
+    source.cart = filled;
+    source.adding!.complete();
+    await pending;
+    expect(source.additions, 1);
+    expect(source.reads, 2);
+    expect(cart.state.data!.items.single.quantity, 2);
+  });
+  test(
+    'first addition failure retains empty cart and logout drops it',
+    () async {
+      final source = _Cart()
+        ..adding = Completer()
+        ..cart = const Cart.empty('fixture');
+      final cart = CartCubit(source, auth);
+      addTearDown(cart.close);
+      await cart.refresh();
+      final pending = cart.add(12, 2);
+      source.adding!.completeError(MarketplaceFailure.insufficientStock);
+      await pending;
+      expect(cart.state.failure, MarketplaceFailure.insufficientStock);
+      expect(cart.state.data!.items, isEmpty);
+      await authService.signOut();
+      await Future<void>.delayed(Duration.zero);
+      expect(cart.state.data, isNull);
+    },
+  );
+  test('uncertain checkout locks retries until both reads succeed', () async {
+    final orders = _Orders()
+      ..offline = true
+      ..checkoutFailure = MarketplaceFailure.unavailable;
+    final cart = CartCubit(_Cart(), auth);
+    final history = OrderHistoryCubit(orders, auth);
+    final checkout = CheckoutCubit(orders, auth, cart, history);
+    addTearDown(cart.close);
+    addTearDown(history.close);
+    addTearDown(checkout.close);
+    await cart.refresh();
+    await checkout.checkout(9);
+    await checkout.recover();
+    await checkout.checkout(9);
+    expect(checkout.needsRecovery, isTrue);
+    expect(orders.checkouts, 1);
+    orders.offline = false;
+    orders.checkoutFailure = null;
+    await checkout.recover();
+    expect(checkout.needsRecovery, isFalse);
+    expect(orders.checkouts, 1);
+    await checkout.checkout(9);
+    expect(orders.checkouts, 2);
+  });
+  test('conversion requires confirmation and approved adapter', () async {
+    await Future<void>.delayed(Duration.zero);
+    final c = ConversionCubit(const ConversionService(), auth);
+    addTearDown(c.close);
+    await c.convert(confirmed: false);
+    expect(c.state.failure, MarketplaceFailure.invalidInput);
+    await c.convert(confirmed: true);
+    expect(c.state.failure, MarketplaceFailure.contractRequired);
+    await authService.signOut();
+    await Future<void>.delayed(Duration.zero);
+    await c.convert(confirmed: true);
+    expect(c.state.failure, MarketplaceFailure.unauthenticated);
+  });
+  test('conversion waits for refreshed role and clears client data', () async {
+    await Future<void>.delayed(Duration.zero);
+    final cart = CartCubit(_Cart(), auth);
+    addTearDown(cart.close);
+    await cart.refresh();
+    final gate = Completer<void>();
+    var calls = 0;
+    final c = ConversionCubit(
+      ConversionService(
+        submitConversion: () {
+          calls++;
+          return gate.future;
+        },
+      ),
+      auth,
+    );
+    addTearDown(c.close);
+    final pending = c.convert(confirmed: true);
+    await c.convert(confirmed: true);
+    expect(c.state.isSubmitting, isTrue);
+    expect(auth.state.profile?.role, UserRole.client);
+    authService.loadProfile = () async => Profile(
+      id: FakeAuthService.user.id,
+      name: 'Fixture',
+      createdAt: DateTime.utc(2026),
+      role: UserRole.artisan,
+    );
+    gate.complete();
+    await pending;
+    await Future<void>.delayed(Duration.zero);
+    expect(calls, 1);
+    expect(c.state.mutationCompleted, isTrue);
+    expect(cart.state.data, isNull);
+    expect(auth.state.profile?.role, UserRole.artisan);
+  });
   test('latest refresh wins when the first response finishes last', () async {
     final slow = Completer<int>();
     final fast = Completer<int>();

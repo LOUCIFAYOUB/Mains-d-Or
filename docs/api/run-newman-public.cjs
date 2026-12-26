@@ -10,7 +10,7 @@ async function run() {
   const lines = ['# Newman public API validation', '', 'Public GET requests from the collection. Environment values remained in memory.', ''];
   try {
     const newman = require(packagePath || 'newman');
-    const {fixture, visibleSample} = await discover();
+    const {boutiqueKeyword, visibleSample} = await discover();
     lines.push('Visible product sample: ' + visibleSample + '.', '');
     const items = collection.item.flatMap((folder) =>
       folder.item.find((group) => group.name === 'Public read-only tests')?.item ?? [],
@@ -25,19 +25,13 @@ async function run() {
           !url.raw.startsWith('{{_base_url}}/' + url.path.join('/'))) {
         throw new Error('UnsafeProjection');
       }
-      if (fixture && item.name === 'catalogue-boutique-search') {
-        const keyword = fixture.boutique.nom.trim();
-        const pattern = encodeURIComponent('%' + keyword.replace(/[\\%_]/g, '\\$&') + '%');
-        item.event = [{
-          listen: 'prerequest',
-          script: {type: 'text/javascript', exec: [
-            'pm.variables.set("keyword", ' + JSON.stringify(keyword) + ');',
-            'pm.variables.set("keyword_contains", ' + JSON.stringify(pattern) + ');',
-          ]},
-        }];
-      }
     }
-    const publicCollection = {...collection, item: items};
+    const publicCollection = structuredClone({...collection, item: items});
+    const guard = publicCollection.event.find((event) => event.listen === 'prerequest');
+    guard.script.exec = guard.script.exec.map((line) => line.includes('const get = (key)')
+      ? 'const get = (key) => key === "keyword" && pm.info.requestName === "catalogue-boutique-search" ? ' +
+        JSON.stringify(boutiqueKeyword ?? '') + ' : String(pm.environment.get(key) ?? "");'
+      : line);
     const result = await new Promise((resolve, reject) =>
       newman.run({
         collection: publicCollection,

@@ -1,5 +1,23 @@
 # Main d’Or backend delivery
 
+## Current review, 26 December 2026
+
+The earlier delivery on GitHub includes Supabase Auth, profile lookup, catalogue, cart RPCs, orders, addresses, notifications, reviews, staff services and API automation. Guest startup, one-shot protected navigation, conditional edit adapters and initial checkout refresh logic were already present locally. Older milestones below are historical.
+
+This delta represents a missing cart without a synthetic ID, keeps first add on the existing RPC, blocks uncertain checkout until explicit reconciliation, clears role-scoped data, prepares confirmed conversion with a refreshed profile and integrates private image signing with fallback and simulated writes. Edit tests cover owner filters, price, stock and activation. See [integration contract](FRONTEND_INTEGRATION_PLAN.md), [database gates](DATABASE_HANDOFF.md) and [exact delivery list](GIT_HANDOFF.md).
+
+| Check | Evidence |
+|---|---|
+| Compilation | Flutter analysis clean in both workspaces. Backend web release compilation passed |
+| Backend | 83 Flutter tests passed including guest, session, first-add, conversion, editing, image and checkout recovery fixtures |
+| Isolated frontend | 87 tests passed including four router and form integration tests using the existing guest overlay for frontend f9f1850. The production branch still has a placeholder home and login-first router |
+| API artifacts | 30 documented method/path pairs, 112 Postman requests, 82 environment entries. Offline harness passed 420 assertions and 112 unexpected-status checks |
+| Live checks | DNS resolution failed before Newman discovery and public metadata access. Zero requests verified this run. The earlier Newman result of 16 passes and separate guest runner result of nine passes and seven skips are historical |
+| Publication | Published baseline f24068a. Current 38-path delta is local and unstaged |
+
+Local fixtures establish client behavior only. They cannot establish database enforcement, remote first-add behavior or anonymous signing. No business writes, Auth account creation, Storage changes or schema changes were performed. The reported conversion and private Storage contracts remain secondary information. The revised PDF was unavailable. See the December gates before enabling any conditional operation.
+
+
 The [final audit](FINAL_BACKEND_AUDIT.md) supersedes the initial verification totals below. The final audit passed 64 Flutter tests and a guarded Newman run of 16 public requests with 97 assertions. The [frontend plan](FRONTEND_INTEGRATION_PLAN.md), [Git allowlist](GIT_HANDOFF.md), and [database handoff](DATABASE_HANDOFF.md) govern integration of the audited code.
 
 Flutter now has an integration for the supported marketplace reads and writes. The app sends authorized requests through the existing Supabase client. Checkout, workflow transitions, authorization and stock rules remain in PostgreSQL. The Flutter integration separates loading, errors, successful mutations and subsequent refresh results.
@@ -59,3 +77,9 @@ Production navigation and theme still belong to the frontend teammate. The only 
 L’intégration Flutter utilise les API existantes de Supabase pour le catalogue, les adresses, le panier, les commandes, les boutiques, l’administration, les avis et les notifications. Les services Dart préparent les requêtes et les Cubits gèrent le chargement, les erreurs et l’actualisation des écrans. Les règles sensibles, comme la séparation des commandes par boutique, la vérification des stocks et les autorisations, restent côté PostgreSQL.
 
 La validation publique automatique a réussi pour 16 requêtes avec 105 assertions. Les écritures et les contrôles d’isolation des comptes sont testés localement avec des réponses simulées lorsque possible. Leur validation réelle nécessite un projet de test et des comptes dédiés. Les priorités côté base de données sont la création automatique du premier panier, la visibilité publique des produits actifs et les droits de modification par colonne. L’interface de test indépendante permet de vérifier les lectures sans modifier la navigation de production.
+
+## Guest-mode follow-up
+
+The backend preview opens the catalogue for a fresh install and keeps public data independent of profile loading. The existing service layer rejects protected guest operations before sending mutations. The navigation contract can return a local destination after verified authentication. A destination never executes a deferred write.
+
+The routed frontend remains a separate integration. Its previously published patch is a historical baseline. Use the [guest-first router contract](FRONTEND_INTEGRATION_PLAN.md#guest-first-router-contract) for current behavior.

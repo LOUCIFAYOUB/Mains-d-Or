@@ -3,7 +3,7 @@
   "info": {
     "title": "Main d'Or API",
     "version": "1.0.0",
-    "description": "Application contract based on the Supabase metadata snapshot. Supabase Auth and the PostgREST Data API are platform-generated. The seven RPCs are database application functions. Conditional grants, Storage and proposals are documented separately. Collection read examples use arrays and their selected projections. Field schemas describe complete rows unless a projection is explicitly documented."
+    "description": "Application contract based on the Supabase metadata snapshot. Supabase Auth and the PostgREST Data API are platform-generated. The seven RPCs are database application functions. Conditional grants, Storage and proposals are documented separately. Collection read examples use arrays and their selected projections. Field schemas describe complete rows unless a projection is explicitly documented.\n\nGuest access is the launch default. Use the project publishable key only for public catalogue reads. Guest browsing creates no Auth account. Protected actions require a verified session and profile; a pending destination never replays a mutation."
   },
   "servers": [
     {
@@ -1217,7 +1217,12 @@
         },
         "x-flutter-services": [
           "CategoryService"
-        ]
+        ],
+        "x-guest-access": {
+          "requiresSession": false,
+          "requiresProfile": false,
+          "publicReadUsesBearer": false
+        }
       }
     },
     "/rest/v1/boutique": {
@@ -1384,7 +1389,12 @@
           "BoutiqueService",
           "ArtisanService",
           "AdminService"
-        ]
+        ],
+        "x-guest-access": {
+          "requiresSession": false,
+          "requiresProfile": false,
+          "publicReadUsesBearer": false
+        }
       },
       "post": {
         "operationId": "post_rest_v1_boutique",
@@ -1775,7 +1785,12 @@
           "ProductService",
           "ArtisanService",
           "AdminService"
-        ]
+        ],
+        "x-guest-access": {
+          "requiresSession": false,
+          "requiresProfile": false,
+          "publicReadUsesBearer": false
+        }
       },
       "post": {
         "operationId": "post_rest_v1_produit",
@@ -2590,11 +2605,11 @@
     "/rest/v1/rpc/ajouter_au_panier": {
       "post": {
         "operationId": "post_rest_v1_rpc_ajouter_au_panier",
-        "summary": "Adds to the existing quantity after checking active product, approved boutique and stock. Requires an existing cart.",
+        "summary": "Adds to the existing quantity after checking active product, approved boutique and stock. First-add cart creation is reported but unverified. Older deployments may reject a missing cart.",
         "tags": [
           "Shopping Cart"
         ],
-        "description": "cart-add: Adds to the existing quantity after checking active product, approved boutique and stock. Requires an existing cart.",
+        "description": "cart-add: Adds to the existing quantity after checking active product, approved boutique and stock. First-add cart creation is reported but unverified. Older deployments may reject a missing cart.",
         "security": [
           {
             "publishableKey": [],
@@ -3789,7 +3804,12 @@
         },
         "x-flutter-services": [
           "ReviewService"
-        ]
+        ],
+        "x-guest-access": {
+          "requiresSession": false,
+          "requiresProfile": false,
+          "publicReadUsesBearer": false
+        }
       },
       "post": {
         "operationId": "post_rest_v1_avis",
@@ -5098,6 +5118,25 @@
         },
         "required": []
       }
+    }
+  },
+  "x-guest-marketplace": {
+    "initialAccess": "anonymous",
+    "authorization": "Publishable key in apikey; a public request carries no user bearer.",
+    "publicRoutes": [
+      "/",
+      "/products",
+      "/products/:id",
+      "/boutiques",
+      "/boutiques/:id",
+      "/categories",
+      "/search"
+    ],
+    "protectedIntent": "Authenticate, verify profile and role, navigate, and require explicit confirmation for writes.",
+    "guestCart": "Server cart requires authentication; no guest cart.",
+    "pendingContracts": {
+      "devenir_artisan": "Database definition, grants and preconditions have not been provided in the approved snapshot.",
+      "privateImageSigning": "Await authorized anon SELECT and verified object-path mapping for images-produits and images-boutiques."
     }
   }
 }

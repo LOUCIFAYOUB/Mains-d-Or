@@ -1,19 +1,26 @@
 # Database dependencies and proposed APIs
 
+## December 2026 contract status
+
+This update supersedes older provisioning assumptions below. The revised PDF was unavailable. The teammate reports first-add cart creation with unchanged RPCs, immediate single-role client conversion via `devenir_artisan()` with an empty cart and no active orders, retained history and separate admin boutique approval. Confirm the definition, response, execution grants, history access and business checks before enabling conversion. No new operation was added to the executable collection.
+
+The reported private buckets are `images-produits` and `images-boutiques`. Store relative paths, sign for display and validate JPEG, PNG or WebP up to 5,242,880 bytes. Confirm anonymous signing on an approved fixture, owner paths, binding permissions and cleanup before enabling writes. Address, boutique, product, price, stock, activation and notification updates remain conditional on effective grants. Verify inactive-product RLS, profile UPDATE and sensitive columns separately. Client cancellation, review and product deletion remain unsupported.
+
+
 These proposals are for database-owner review. Proposed names are placeholders for design discussion. The exported schema and the supported OpenAPI contract remain the references for deployed operations.
 
 ## Priority and ownership
 
 | Gap | What it blocks | Proposed implementation | Owner |
 |---|---|---|---|
-| Existing add RPC requires a cart | First-time add and end-to-end cart persistence | Initialize the current user’s cart inside `ajouter_au_panier` under the existing uniqueness constraint | Database teammate |
+| Older add RPC required a cart | First-time add and end-to-end cart persistence | Initialize the current user’s cart inside `ajouter_au_panier` under the existing uniqueness constraint | Database teammate |
 | Missing active predicate on public product policy | Enforcing visibility for any anonymous Data API client | Add `actif IS TRUE` to the public policy and retain approval check | Database teammate |
 | No secure artisan conversion | Self-service artisan onboarding | Confirm approval process and add a narrowly scoped server operation that can assign only `artisan` | Product/team decision, then database teammate |
 | No buyer cancellation RPC | Buyer-initiated cancellation from the app | Decide eligible states, then add own-order RPC with row locks and existing stock restoration trigger | Team decides rules. Database teammate implements |
 | No profile update policy | Editing profile information | Approve fields, then use an own-row policy with column-level grants or a narrow RPC | Database teammate |
 | Effective column permissions unavailable | Address, product and boutique edits and mark-read | Export effective grants and allow only approved columns. Test owner and foreign rows with normal JWTs | Database teammate |
 | Password recovery settings unverified | Recovery end to end | Allowlist route and configure mail. Implement SDK recovery callback, new password form and any nonce flow | Database teammate for Auth settings. Frontend and Flutter backend teammates for app integration |
-| Storage absent | Uploaded images and replacement/deletion | Provision documented buckets and authorization policies. Confirm URL and file limits | Database teammate, then Flutter backend integration |
+| Storage absent in old export | Uploaded images and replacement/deletion | Provision documented buckets and authorization policies. Confirm URL and file limits | Database teammate, then Flutter backend integration |
 | No avatar field or multiple product images | Profile pictures and image galleries | Approve a nullable avatar reference and, separately, a related ordered product-image model | Team approval, then database teammate |
 | No authoritative revenue endpoint | Complete period-based statistics | Agree timezone, date field, low-stock threshold and delivered-order revenue convention, then expose scoped SQL aggregate if needed | Team decides semantics. Database teammate implements |
 | Product deactivation/deletion or moderation unclear | Artisan product lifecycle and admin moderation | Approve allowed actions and historical order guarantees before adding any permissions | Product/team and database teammate |
@@ -36,7 +43,7 @@ A reviewed SQL fragment inside the existing function could use `INSERT INTO publ
 | High | `ProfileService` and artisan conversion | Approved editable fields and an audited server decision operation | Current service reads own profile. No write or role assignment ships |
 | High | `OrderService` buyer cancellation | Approved owning-client RPC with a documented transition and idempotency result | No buyer mutator. Staff transition integration is tested locally |
 | High | `AuthService` and `AuthCubit` | Confirmed callback, allowlist, mail configuration and optional reauthentication behavior | SDK calls and recovery state are integrated. End-to-end recovery requires authorized test mail |
-| Medium | `MarketplaceImages` | Confirmed bucket, path ownership, allowed MIME/size, upload and delete responses, URL write semantics | Interface and local file validation only. No Storage writes |
+| Medium | `MarketplaceImages` | Confirmed bucket, path ownership, allowed MIME/size, upload and delete responses, URL write semantics | Read signing, validation and simulated replacement. No live Storage writes |
 | Medium | `ArtisanService.dashboard` | Agreed time scope and authoritative real revenue aggregate | Exact order count and bounded low-stock page only |
 | Product decision | `ReviewService`, artisan product lifecycle | Approved edit/delete policies, order-history preservation and moderation rules | Public read and eligible insert only for reviews. No product deletion |
 
@@ -74,7 +81,7 @@ Review routine ownership, search paths and default grants for every security-def
 
 ## Storage and images
 
-The export contains no Storage buckets or policies. Product `image_url` and boutique `logo_url` and `image_url` are optional metadata fields. Existing absolute URLs are already passed to the app. The team has discussed `produits` and `boutiques` as prospective bucket names.
+The export contains no Storage buckets or policies. Product `image_url` and boutique `logo_url` and `image_url` are optional metadata fields. Existing absolute URLs are already passed to the app. The newer secondary report names private buckets `images-produits` and `images-boutiques`. Persist relative paths only.
 
 These platform routes become relevant once the bucket and object policies exist. The path variables stand for an approved bucket and an encoded object key.
 

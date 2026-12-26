@@ -1,4 +1,11 @@
 # Main d’Or — Backend contract
+
+## December 2026 contract status
+
+This update supersedes older provisioning assumptions below. The revised PDF was unavailable. The teammate reports first-add cart creation with unchanged RPCs, immediate single-role client conversion via `devenir_artisan()` with an empty cart and no active orders, retained history and separate admin boutique approval. Confirm the definition, response, execution grants, history access and business checks before enabling conversion. No new operation was added to the executable collection.
+
+The reported private buckets are `images-produits` and `images-boutiques`. Store relative paths, sign for display and validate JPEG, PNG or WebP up to 5,242,880 bytes. Confirm anonymous signing on an approved fixture, owner paths, binding permissions and cleanup before enabling writes. Address, boutique, product, price, stock, activation and notification updates remain conditional on effective grants. Verify inactive-product RLS, profile UPDATE and sensitive columns separately. Client cancellation, review and product deletion remain unsupported.
+
 Snapshot: 25 November 2026. Read-only metadata; not a migration or proof of runtime security. Latest team decisions override the original requirements where explicitly noted. Revalidate metadata after database changes.
 
 ## Working boundaries
@@ -17,7 +24,7 @@ CSV files alongside this contract are the exported snapshot, except trigger and 
 ## RPC interface (all seven require authenticated EXECUTE)
 | Function | Parameters | Result | Authorization / behavior |
 |---|---|---|---|
-| ajouter_au_panier | p_produit_id bigint, p_quantite integer | void | client; positive quantity, active product, approved shop, stock check; currently requires existing cart |
+| ajouter_au_panier | p_produit_id bigint, p_quantite integer | void | client; positive quantity, active product, approved shop, stock check; older export requires existing cart, first-add initialization reported later |
 | modifier_quantite_panier | p_produit_id bigint, p_quantite integer | void | client; sets positive quantity, validates stock |
 | supprimer_du_panier | p_produit_id bigint | void | client; removes own cart line |
 | valider_panier | p_adresse_id bigint | void | client; verifies address ownership, locks cart/products, creates one order per boutique, snapshots names/prices/address, reduces stock, clears cart atomically |
@@ -186,3 +193,13 @@ RLS enabled on all 11 tables, not forced. RLS alone does not prove security. 105
 | created_at | timestamp with time zone | NO | now() |
 | nom | text | NO | null |
 | role | text | YES | '''client'''::text |
+
+## Guest-first marketplace amendment
+
+On first launch, open the public marketplace while Supabase restores any saved session. Catalogue data can load independently of Auth and profile reads. The publishable key identifies the public client. Browsing creates no anonymous Auth account. The public data flow is categories, approved boutiques, active products in approved boutiques, search and filters, product and boutique details, their permitted image URLs and public product reviews.
+
+The server cart, address book, checkout, order history, notifications, review creation, profile edits, artisan onboarding, boutique creation and staff views require a real user session. The front end must wait for a verified profile and role before resuming a protected destination. Credentials, raw redirects and executable actions are never stored as intents. The guest flow keeps the existing server cart architecture.
+
+The exported product SELECT policy still lacks the public active predicate. Flutter uses explicit active and approved-boutique filters, while the database owner must verify and enforce visibility in RLS.
+
+The new requirement names private buckets `images-produits` and `images-boutiques` and the proposed conversion entry `devenir_artisan()`. The checked-in metadata does not include their updated definitions, grants or policies. Neither endpoint is enabled in this app or API package until the updated contract and fixture results reach the team.

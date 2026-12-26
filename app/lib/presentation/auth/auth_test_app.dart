@@ -3,16 +3,29 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'auth_cubit.dart';
 
-class AuthTestApp extends StatefulWidget {
+class AuthTestApp extends StatelessWidget {
   const AuthTestApp({super.key, this.catalogueBuilder});
 
   final WidgetBuilder? catalogueBuilder;
 
   @override
-  State<AuthTestApp> createState() => _AuthTestAppState();
+  Widget build(BuildContext context) => MaterialApp(
+    title: "Main d'Or",
+    debugShowCheckedModeBanner: false,
+    home: AuthTestScreen(catalogueBuilder: catalogueBuilder),
+  );
 }
 
-class _AuthTestAppState extends State<AuthTestApp> {
+class AuthTestScreen extends StatefulWidget {
+  const AuthTestScreen({super.key, this.catalogueBuilder});
+
+  final WidgetBuilder? catalogueBuilder;
+
+  @override
+  State<AuthTestScreen> createState() => _AuthTestScreenState();
+}
+
+class _AuthTestScreenState extends State<AuthTestScreen> {
   final nameController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -53,113 +66,109 @@ class _AuthTestAppState extends State<AuthTestApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: "Main d'Or",
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text("Main d'Or"),
-          actions: [
-            if (widget.catalogueBuilder case final builder?)
-              Builder(
-                builder: (context) => TextButton(
-                  onPressed: () =>
-                      Navigator.of(context)
-                          .push<void>(MaterialPageRoute(builder: builder)),
-                  child: const Text('Test Catalogue'),
-                ),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Main d'Or"),
+        actions: [
+          if (widget.catalogueBuilder case final builder?)
+            Builder(
+              builder: (context) => TextButton(
+                onPressed: () =>
+                    Navigator.of(context)
+                        .push<void>(MaterialPageRoute(builder: builder)),
+                child: const Text('Test Catalogue'),
               ),
-          ],
-        ),
-        body: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              width: 350,
-              child: BlocBuilder<AuthCubit, AuthViewState>(
-                builder: (context, state) {
-                  final auth = context.read<AuthCubit>();
-                  final canSubmit = !state.isSubmitting;
-                  return Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (!state.isAuthenticated) ...[
-                        TextField(
-                          controller: nameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Name (registration only)',
-                          ),
+            ),
+        ],
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: SizedBox(
+            width: 350,
+            child: BlocBuilder<AuthCubit, AuthViewState>(
+              builder: (context, state) {
+                final auth = context.read<AuthCubit>();
+                final canSubmit = !state.isSubmitting;
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (!state.isAuthenticated) ...[
+                      TextField(
+                        controller: nameController,
+                        decoration: const InputDecoration(
+                          labelText: 'Name (registration only)',
                         ),
-                        TextField(
-                          controller: emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(labelText: 'Email'),
+                      ),
+                      TextField(
+                        controller: emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(labelText: 'Email'),
+                      ),
+                      TextField(
+                        controller: passwordController,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Password',
                         ),
-                        TextField(
-                          controller: passwordController,
-                          obscureText: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Password',
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: canSubmit
-                              ? () async {
-                                  await auth.signIn(
-                                    email: emailController.text,
-                                    password: passwordController.text,
-                                  );
-                                  if (mounted && auth.state.isAuthenticated) {
-                                    passwordController.clear();
-                                  }
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: canSubmit
+                            ? () async {
+                                await auth.signIn(
+                                  email: emailController.text,
+                                  password: passwordController.text,
+                                );
+                                if (mounted && auth.state.isAuthenticated) {
+                                  passwordController.clear();
                                 }
-                              : null,
-                          child: const Text('Test Login'),
-                        ),
+                              }
+                            : null,
+                        child: const Text('Test Login'),
+                      ),
+                      TextButton(
+                        onPressed: canSubmit
+                            ? () async {
+                                await auth.signUp(
+                                  name: nameController.text,
+                                  email: emailController.text,
+                                  password: passwordController.text,
+                                );
+                                if (mounted && auth.state.failure == null) {
+                                  passwordController.clear();
+                                }
+                              }
+                            : null,
+                        child: const Text('Test Registration'),
+                      ),
+                      if (auth.canRequestPasswordReset)
                         TextButton(
                           onPressed: canSubmit
-                              ? () async {
-                                  await auth.signUp(
-                                    name: nameController.text,
-                                    email: emailController.text,
-                                    password: passwordController.text,
-                                  );
-                                  if (mounted && auth.state.failure == null) {
-                                    passwordController.clear();
-                                  }
-                                }
+                              ? () => auth.requestPasswordReset(
+                                  email: emailController.text,
+                                )
                               : null,
-                          child: const Text('Test Registration'),
+                          child: const Text('Test Password Reset Email'),
                         ),
-                        if (auth.canRequestPasswordReset)
-                          TextButton(
-                            onPressed: canSubmit
-                                ? () => auth.requestPasswordReset(
-                                    email: emailController.text,
-                                  )
-                                : null,
-                            child: const Text('Test Password Reset Email'),
-                          ),
-                      ] else ...[
-                        ElevatedButton(
-                          onPressed: canSubmit ? auth.signOut : null,
-                          child: const Text('Test Logout'),
+                    ] else ...[
+                      ElevatedButton(
+                        onPressed: canSubmit ? auth.signOut : null,
+                        child: const Text('Test Logout'),
+                      ),
+                      if (state.profileStatus == ProfileStatus.failed ||
+                          state.profileStatus == ProfileStatus.missing ||
+                          state.profileStatus == ProfileStatus.unknownRole)
+                        TextButton(
+                          onPressed: canSubmit ? auth.refreshProfile : null,
+                          child: const Text('Retry Profile'),
                         ),
-                        if (state.profileStatus == ProfileStatus.failed ||
-                            state.profileStatus == ProfileStatus.missing ||
-                            state.profileStatus == ProfileStatus.unknownRole)
-                          TextButton(
-                            onPressed: canSubmit ? auth.refreshProfile : null,
-                            child: const Text('Retry Profile'),
-                          ),
-                      ],
-                      const SizedBox(height: 20),
-                      Text(_result(state), textAlign: TextAlign.center),
                     ],
-                  );
-                },
-              ),
+                    const SizedBox(height: 20),
+                    Text(_result(state), textAlign: TextAlign.center),
+                  ],
+                );
+              },
             ),
           ),
         ),

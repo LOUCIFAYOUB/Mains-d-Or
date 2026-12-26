@@ -13,7 +13,7 @@ Use the single injected Supabase client. Screens consume Cubits, with Supabase a
 | Feature | App behavior | Backend requirement |
 |---|---|---|
 | Address selection | Read the current client’s addresses. For checkout, use an address ID from those rows. Display filtered-out addresses as unavailable | POST and DELETE use own-row policies. Edit stays disabled pending UPDATE grant verification |
-| Cart | Present a missing cart as empty, calculate display subtotals from current prices, and show unavailable items explicitly. Keep quantities positive. Refresh after add, set or remove | Mutations call the three cart RPCs. A product price embed can be null. First-use add needs database initialization |
+| Cart | Present a missing cart as empty, calculate display subtotals from current prices, and show unavailable items explicitly. Keep quantities positive. Refresh after add, set or remove | Mutations call the three cart RPCs. A product price embed can be null. Use add even for Cart.empty. Never insert panier |
 | Checkout | Pick an owned address and submit once. Refresh cart and orders after success or a network outcome that may have committed | Use `valider_panier`. Server determines prices, stock, order groups and delivery snapshots. Cash on delivery has no gateway call |
 | Order tracking | Fetch list and lines by authorized order ID. Render the saved delivery address and saved item names/prices after checkout | Orders and lines are read through RLS. Direct status writes are outside the app contract |
 | Artisan boutique and products | Create a pending boutique once, then refresh approval status. Load own products separately from the public catalogue. Enable allowed controls by returned state | Product insert requires an approved own boutique. Editing requires confirmed grants. Deletion/deactivation awaits a contract |
@@ -23,7 +23,7 @@ Use the single injected Supabase client. Screens consume Cubits, with Supabase a
 | Notifications | Query own rows, filter unread with `est_lue=eq.false`, show an empty state, and reload after marking read once enabled | Confirm the permitted column grant for writes. Notifications originate from database triggers |
 | Password recovery | Keep the dedicated recovery route separate from normal authenticated destinations. Wait for the SDK recovery event, then accept the new password | Database teammate confirms Auth and mail settings. Frontend teammate owns the route and screen. Flutter backend integration calls the SDK |
 | Dashboard | Use scoped exact count and low-stock reads. Use delivered-order rows as inputs for a labeled bounded subtotal only | Full-period revenue needs agreement on interval, timezone and delivered-payment convention, plus a scoped authoritative aggregate |
-| Storage | Render existing URLs today. Introduce upload controls after the bucket contract is reviewed | Require documented bucket, ownership path, MIME/size limits and replacement sequence |
+| Storage | Use CatalogueImage with ImageService.public for relative paths and HTTPS fallback. Introduce upload controls after the bucket contract is reviewed | Require documented bucket, ownership path, MIME/size limits and replacement sequence |
 
 The services and Cubits below are available for the frontend teammate. Route guards help users navigate. Supabase enforces authorization. Pass the shared AuthCubit to account-scoped feature Cubits. They clear cached private data and discard late responses at account changes. Dispose them when their route scope ends. Keep server faults out of user messages and disable submission while the matching Cubit is submitting.
 
@@ -86,3 +86,23 @@ Use the same provider and builder pattern with each screen's data type above. Fo
 From `app/`, run `flutter run -d chrome -t lib/backend_test_main.dart`. Use the existing sign-in screen and select **Test Catalogue** to open the backend hub. **Open catalogue** launches the public catalogue; the hub offers role-scoped read checks for client, artisan and admin modules. Marketplace mutations are exercised in the mocked tests and isolated Postman suite. A temporary recovery form is shown only after a recovery event. Supply `--dart-define=SUPABASE_PASSWORD_RESET_REDIRECT=<approved URI>` when testing configured recovery.
 
 Order transitions are `en_attente → confirmee`, `confirmee → en_preparation`, `en_preparation → expediee`, and `expediee → livree`. The first three states can move to `annulee` under the existing artisan/admin RPC. The database trigger restores stock on cancellation. Buyer cancellation awaits a separate approved policy. [Backend contract](../backend/BACKEND_CONTRACT.md)
+
+## Guest browsing and conditional sign-in
+
+Use `createPublicCatalogueClient(url, publishableKey)` for `CategoryService`, `BoutiqueService`, `ProductService` and public `ReviewService.list`. Keep the authenticated client for private reads and mutations. Public Postman and OpenAPI examples send the publishable key in `apikey` and no bearer header. The pinned Flutter SDK may repeat the same public key as a compatibility bearer, but this client never reads a stored user JWT. The first screen is the public marketplace. Rendering it must not wait for the profile.
+
+`AuthViewState.phase` distinguishes restoring, guest, authenticating, profile loading, verified, failed authentication and unavailable profile. The SDK loads persisted sessions during bootstrap. Use `MarketplaceNavigation.request(destination, recordId: ...)` to ask for a typed local destination. On `authenticationRequired`, open the auth flow. A signup that requires email confirmation stays in that flow. After a verified profile, call `resume()` and re-check the current resource or role before showing the destination. Keep the confirmation and write action separate.
+
+Protected data APIs return `MarketplaceFailure.unauthenticated` for guests. On logout, clear private state and return to the public home. Keep any CartCubit scoped to the signed-in account. Client-to-artisan conversion, profile editing and private image signing remain blocked pending verified contracts.
+
+The reported private buckets are `images-produits` and `images-boutiques`. Render only an authorized existing HTTPS URL from the visible record and show a placeholder when missing or inaccessible. An anonymous signer would require a narrow `storage.objects` SELECT policy and a verified row-to-object mapping. Do not treat an arbitrary client-supplied object path as eligible. [Guest router contract](../backend/FRONTEND_INTEGRATION_PLAN.md#guest-first-router-contract)
+
+## December integration contract
+
+Keep the existing frontend theme and forms. Replace the frontend AuthBloc wiring with one app-scoped AuthCubit. Mount the public catalogue at / with createPublicCatalogueClient, provide ImageService.public(publicClient) above the router and use CatalogueImage with the product, boutiqueLogo or boutiqueImage kind. Never pass session clients to the public image cache. Relative paths are signed for five minutes and refreshed on lookup in the last 30 seconds. A load failure permits one forced refresh before fallback. Anonymous signing remains unverified.
+
+Use MarketplaceNavigation.request and resume for protected destinations. Return to the selected screen only after server profile validation. Never replay the action. For boutiqueOnboarding, conversionRequired opens the confirmation explanation. ConversionCubit.convert requires explicit consent and defaults to contractRequired. Never assign a role from a button or RPC response. Rebuild private features after profile refresh and return to / on logout.
+
+Keep CartCubit, client OrderHistoryCubit and CheckoutCubit together for the account lifetime. A successful empty read yields Cart.empty with null ID and timestamps. Call add normally. During uncertain checkout show order history, disable submission while needsRecovery is true and call recover() on explicit review. Both reads must succeed. Require a separate deliberate checkout tap. This in-memory lock cannot guarantee idempotency across app restarts. Reload both views when restoring an interrupted session.
+
+Conditional edit flags stay false in production. Bind isSubmitting, failure, mutationCompleted and refreshed data separately. A committed write followed by a failed read calls for refresh only.

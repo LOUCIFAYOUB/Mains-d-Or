@@ -118,6 +118,25 @@ void main() {
   });
   tearDown(() => client.dispose());
 
+  test(
+    'guest protected cart, checkout and review mutations send no requests',
+    () async {
+      await expectLater(
+        CartService(client).add(12, 1),
+        throwsA(MarketplaceFailure.unauthenticated),
+      );
+      await expectLater(
+        OrderService(client).checkout(9),
+        throwsA(MarketplaceFailure.unauthenticated),
+      );
+      await expectLater(
+        ReviewService(client).add(8, 4),
+        throwsA(MarketplaceFailure.unauthenticated),
+      );
+      expect(requests, isEmpty);
+    },
+  );
+
   test('unauthenticated address and cart calls send no requests', () async {
     await expectLater(
       AddressService(client).list(),
@@ -178,7 +197,10 @@ void main() {
     () async {
       await signIn();
       final service = CartService(client);
-      expect(await service.getCart(), isNull);
+      final empty = (await service.getCart())!;
+      expect(empty.id, isNull);
+      expect(empty.items, isEmpty);
+      expect(empty.estimatedTotal, 0);
       respond = (r) => json(r, [
         {
           'id': 1,
@@ -237,6 +259,74 @@ void main() {
     expect(requests.last.url.path, '/rest/v1/rpc/supprimer_du_panier');
   });
 
+  test(
+    'enabled fixture edits constrain stock, availability and price payloads',
+    () async {
+      await signIn();
+      respond = (r) {
+        if (r.url.path.endsWith('/profile')) {
+          return json(r, [
+            {'role': 'artisan'},
+          ]);
+        }
+        if (r.url.path.endsWith('/boutique')) {
+          return json(r, [
+            {'statut': 'approuvee'},
+          ]);
+        }
+        return json(r, [productRow(21)]);
+      };
+      final s = ArtisanService(
+        client,
+        canEditProducts: true,
+        canChangeStock: true,
+        canChangeAvailability: true,
+      );
+      await expectLater(
+        s.setStock(21, 8, -1),
+        throwsA(MarketplaceFailure.invalidInput),
+      );
+      await s.setStock(21, 8, 0);
+      expect(jsonDecode(requests.last.body), {'stock': 0});
+      for (final active in [false, true]) {
+        await s.setAvailability(21, 8, active);
+        expect(jsonDecode(requests.last.body), {'actif': active});
+      }
+      await s.editProduct(
+        id: 21,
+        boutiqueId: 8,
+        categoryId: 1,
+        name: 'Bowl',
+        price: 12,
+      );
+      expect(jsonDecode(requests.last.body)['prix'], 12);
+      expect(requests.last.url.queryParameters['boutique_id'], 'eq.8');
+    },
+  );
+  test(
+    'fixture address and boutique edits preserve ownership filters',
+    () async {
+      await signIn();
+      respond = (r) => json(r, [_address()]);
+      await AddressService(client, canEdit: true).edit(9, _input);
+      expect(requests.last.url.queryParameters['client_id'], 'eq.$_uid');
+      respond = (r) => r.url.path.endsWith('/profile')
+          ? json(r, [
+              {'role': 'artisan'},
+            ])
+          : json(r, [boutiqueRow(8)]);
+      await ArtisanService(
+        client,
+        canEditBoutique: true,
+      ).editBoutique(id: 8, name: ' Clay ', city: ' Fes ');
+      expect(requests.last.url.queryParameters['artisan_id'], 'eq.$_uid');
+      expect(jsonDecode(requests.last.body), {
+        'nom': 'Clay',
+        'ville': 'Fes',
+        'description': null,
+      });
+    },
+  );
   test('order detail reads saved amounts and address, checkout sends only address ID', () async {
     await signIn();
     final service = OrderService(client);
