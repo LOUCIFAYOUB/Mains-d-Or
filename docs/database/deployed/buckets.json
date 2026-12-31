@@ -1,0 +1,32 @@
+[
+  {
+    "allowed_mime_types": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ],
+    "file_size_limit": 5242880,
+    "id": "avatars",
+    "public": false
+  },
+  {
+    "allowed_mime_types": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ],
+    "file_size_limit": 5242880,
+    "id": "images-boutiques",
+    "public": false
+  },
+  {
+    "allowed_mime_types": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ],
+    "file_size_limit": 5242880,
+    "id": "images-produits",
+    "public": false
+  }
+]

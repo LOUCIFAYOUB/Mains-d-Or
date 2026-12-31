@@ -1,0 +1,53 @@
+[
+  {
+    "indexdef": "CREATE UNIQUE INDEX adresse_pkey ON public.adresse USING btree (id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX avis_client_produit_unique ON public.avis USING btree (client_id, produit_id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX avis_pkey ON public.avis USING btree (id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX boutique_artisan_id_key ON public.boutique USING btree (artisan_id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX boutique_pkey ON public.boutique USING btree (id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX categorie_nom_key ON public.categorie USING btree (nom)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX categorie_pkey ON public.categorie USING btree (id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX commande_pkey ON public.commande USING btree (id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX ligne_commande_pkey ON public.ligne_commande USING btree (id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX ligne_panier_panier_id_produit_id_key ON public.ligne_panier USING btree (panier_id, produit_id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX ligne_panier_pkey ON public.ligne_panier USING btree (id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX notification_pkey ON public.notification USING btree (id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX panier_client_id_key ON public.panier USING btree (client_id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX panier_pkey ON public.panier USING btree (id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX produit_pkey ON public.produit USING btree (id)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX profile_id_role_key ON public.profile USING btree (id, role)"
+  },
+  {
+    "indexdef": "CREATE UNIQUE INDEX profile_pkey ON public.profile USING btree (id)"
+  }
+]

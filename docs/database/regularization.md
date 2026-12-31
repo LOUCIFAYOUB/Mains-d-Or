@@ -1,0 +1,12 @@
+# Ownership and data review · approval required
+
+The earlier report mentioned three boutiques with non-artisan owners. This is an unverified historical count. This review read no customer, order, profile, boutique or object records. Neither the SQL proposals nor the Flutter adapter automatically repair ownership.
+
+1. Assign a data steward and business approver. Obtain permission for aggregate preflight first. Use [preflight.sql](../../database/preflight.sql) in the approved environment. Record counts and timestamp privately. Require zero exceptions before release.
+2. If any count is nonzero, freeze the affected workflow for review. A steward with appropriate access should reconcile affected identifiers against verified ownership evidence in a restricted case log outside Git. Record old and proposed values, reason, consent, dependencies and two reviewers. Do not publish identity or transaction details in this repository.
+3. For missing roles, verify the original account type individually. The signup default is not evidence of an existing user's role. For non-artisan owners distinguish a mistaken role from a wrong link. Require separate approval for any role correction or reassignment. Inspect active carts, outstanding orders, historical access, administrator responsibilities and intended artisan eligibility first. Never use conversion to bypass eligibility.
+4. For duplicates, identify the canonical boutique and obtain a specific decision for every other boutique. Preserve moderation history, products, reviews, orders, notifications and image paths. Do not merge, transfer or delete automatically. If history cannot be retained safely, defer uniqueness and revisit the plan with the team.
+5. For incompatible image paths, inventory privately, validate ownership and contents, copy through Storage to a fresh valid path, verify the copy and update only the expected binding in an approved repair. Preserve the original until rollback expires. An existing avatar bucket requires a separate configuration and ACL comparison.
+6. Prepare case-specific forward and inverse scripts separately. Rehearse on sanitized fixtures, back up, restrict writes and recheck counts in the change window. Record affected-row assertions, before/after checks and reconciliation. A failed check stops release. An approver must explicitly release the migration hold after correction.
+
+No case-specific repair is authorized by acceptance of the schema package.

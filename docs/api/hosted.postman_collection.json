@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "Main d?Or | Hosted RPCs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "devenir_artisan",
+      "request": {
+        "method": "POST",
+        "url": "{{supabase_url}}/rest/v1/rpc/devenir_artisan",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishable_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.environment.get('allow_single_rpc') !== pm.info.requestName) { pm.execution.skipRequest(); } else { pm.environment.unset('allow_single_rpc'); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "modifier_mon_nom",
+      "request": {
+        "method": "POST",
+        "url": "{{supabase_url}}/rest/v1/rpc/modifier_mon_nom",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishable_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"p_nom\": \"Demo\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.environment.get('allow_single_rpc') !== pm.info.requestName) { pm.execution.skipRequest(); } else { pm.environment.unset('allow_single_rpc'); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "annuler_ma_commande",
+      "request": {
+        "method": "POST",
+        "url": "{{supabase_url}}/rest/v1/rpc/annuler_ma_commande",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishable_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"p_commande_id\": {{pending_order_id}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.environment.get('allow_single_rpc') !== pm.info.requestName) { pm.execution.skipRequest(); } else { pm.environment.unset('allow_single_rpc'); }"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

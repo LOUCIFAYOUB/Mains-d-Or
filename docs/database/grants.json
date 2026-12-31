@@ -1,0 +1,450 @@
+[
+  {
+    "tbl": "adresse",
+    "col": "*",
+    "grantee": "authenticated",
+    "priv": "DELETE,SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "adresse",
+    "col": "*",
+    "grantee": "postgres",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "adresse",
+    "col": "*",
+    "grantee": "service_role",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "adresse",
+    "col": "client_id",
+    "grantee": "authenticated",
+    "priv": "INSERT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "adresse",
+    "col": "code_postal",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "adresse",
+    "col": "libelle",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "adresse",
+    "col": "nom_destinataire",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "adresse",
+    "col": "pays",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "adresse",
+    "col": "rue",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "adresse",
+    "col": "telephone",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "adresse",
+    "col": "ville",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "avis",
+    "col": "*",
+    "grantee": "anon",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "avis",
+    "col": "*",
+    "grantee": "authenticated",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "avis",
+    "col": "*",
+    "grantee": "postgres",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "avis",
+    "col": "*",
+    "grantee": "service_role",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "avis",
+    "col": "client_id",
+    "grantee": "authenticated",
+    "priv": "INSERT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "avis",
+    "col": "commentaire",
+    "grantee": "authenticated",
+    "priv": "INSERT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "avis",
+    "col": "note",
+    "grantee": "authenticated",
+    "priv": "INSERT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "avis",
+    "col": "produit_id",
+    "grantee": "authenticated",
+    "priv": "INSERT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "boutique",
+    "col": "*",
+    "grantee": "anon",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "boutique",
+    "col": "*",
+    "grantee": "authenticated",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "boutique",
+    "col": "*",
+    "grantee": "postgres",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "boutique",
+    "col": "*",
+    "grantee": "service_role",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "boutique",
+    "col": "artisan_id",
+    "grantee": "authenticated",
+    "priv": "INSERT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "boutique",
+    "col": "description",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "boutique",
+    "col": "image_url",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "boutique",
+    "col": "logo_url",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "boutique",
+    "col": "nom",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "boutique",
+    "col": "ville",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "categorie",
+    "col": "*",
+    "grantee": "anon",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "categorie",
+    "col": "*",
+    "grantee": "authenticated",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "categorie",
+    "col": "*",
+    "grantee": "postgres",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "categorie",
+    "col": "*",
+    "grantee": "service_role",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "commande",
+    "col": "*",
+    "grantee": "authenticated",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "commande",
+    "col": "*",
+    "grantee": "postgres",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "commande",
+    "col": "*",
+    "grantee": "service_role",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "ligne_commande",
+    "col": "*",
+    "grantee": "authenticated",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "ligne_commande",
+    "col": "*",
+    "grantee": "postgres",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "ligne_commande",
+    "col": "*",
+    "grantee": "service_role",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "ligne_panier",
+    "col": "*",
+    "grantee": "authenticated",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "ligne_panier",
+    "col": "*",
+    "grantee": "postgres",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "ligne_panier",
+    "col": "*",
+    "grantee": "service_role",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "notification",
+    "col": "*",
+    "grantee": "authenticated",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "notification",
+    "col": "*",
+    "grantee": "postgres",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "notification",
+    "col": "*",
+    "grantee": "service_role",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "notification",
+    "col": "est_lue",
+    "grantee": "authenticated",
+    "priv": "UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "panier",
+    "col": "*",
+    "grantee": "authenticated",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "panier",
+    "col": "*",
+    "grantee": "postgres",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "panier",
+    "col": "*",
+    "grantee": "service_role",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "*",
+    "grantee": "anon",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "*",
+    "grantee": "authenticated",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "*",
+    "grantee": "postgres",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "*",
+    "grantee": "service_role",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "actif",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "boutique_id",
+    "grantee": "authenticated",
+    "priv": "INSERT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "categorie_id",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "description",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "image_url",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "nom",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "prix",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "produit",
+    "col": "stock",
+    "grantee": "authenticated",
+    "priv": "INSERT,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "profile",
+    "col": "*",
+    "grantee": "authenticated",
+    "priv": "SELECT",
+    "is_grantable": false
+  },
+  {
+    "tbl": "profile",
+    "col": "*",
+    "grantee": "postgres",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  },
+  {
+    "tbl": "profile",
+    "col": "*",
+    "grantee": "service_role",
+    "priv": "DELETE,INSERT,MAINTAIN,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE",
+    "is_grantable": false
+  }
+]

@@ -1,0 +1,222 @@
+[
+  {
+    "conname": "adresse_client_id_fkey",
+    "def": "FOREIGN KEY (client_id) REFERENCES profile(id)",
+    "tbl": "adresse"
+  },
+  {
+    "conname": "adresse_pkey",
+    "def": "PRIMARY KEY (id)",
+    "tbl": "adresse"
+  },
+  {
+    "conname": "avis_client_id_fkey",
+    "def": "FOREIGN KEY (client_id) REFERENCES profile(id)",
+    "tbl": "avis"
+  },
+  {
+    "conname": "avis_client_produit_unique",
+    "def": "UNIQUE (client_id, produit_id)",
+    "tbl": "avis"
+  },
+  {
+    "conname": "avis_note_check",
+    "def": "CHECK (((note >= 1) AND (note <= 5)))",
+    "tbl": "avis"
+  },
+  {
+    "conname": "avis_pkey",
+    "def": "PRIMARY KEY (id)",
+    "tbl": "avis"
+  },
+  {
+    "conname": "avis_produit_id_fkey",
+    "def": "FOREIGN KEY (produit_id) REFERENCES produit(id)",
+    "tbl": "avis"
+  },
+  {
+    "conname": "boutique_artisan_id_fkey",
+    "def": "FOREIGN KEY (artisan_id) REFERENCES profile(id)",
+    "tbl": "boutique"
+  },
+  {
+    "conname": "boutique_artisan_id_key",
+    "def": "UNIQUE (artisan_id)",
+    "tbl": "boutique"
+  },
+  {
+    "conname": "boutique_artisan_role",
+    "def": "FOREIGN KEY (artisan_id, required_role) REFERENCES profile(id, role)",
+    "tbl": "boutique"
+  },
+  {
+    "conname": "boutique_pkey",
+    "def": "PRIMARY KEY (id)",
+    "tbl": "boutique"
+  },
+  {
+    "conname": "boutique_statut_check",
+    "def": "CHECK ((statut = ANY (ARRAY['en_attente'::text, 'approuvee'::text, 'refusee'::text])))",
+    "tbl": "boutique"
+  },
+  {
+    "conname": "categorie_nom_key",
+    "def": "UNIQUE (nom)",
+    "tbl": "categorie"
+  },
+  {
+    "conname": "categorie_pkey",
+    "def": "PRIMARY KEY (id)",
+    "tbl": "categorie"
+  },
+  {
+    "conname": "commande_boutique_id_fkey",
+    "def": "FOREIGN KEY (boutique_id) REFERENCES boutique(id)",
+    "tbl": "commande"
+  },
+  {
+    "conname": "commande_client_id_fkey",
+    "def": "FOREIGN KEY (client_id) REFERENCES profile(id)",
+    "tbl": "commande"
+  },
+  {
+    "conname": "commande_montant_total_check",
+    "def": "CHECK ((montant_total >= (0)::numeric))",
+    "tbl": "commande"
+  },
+  {
+    "conname": "commande_pkey",
+    "def": "PRIMARY KEY (id)",
+    "tbl": "commande"
+  },
+  {
+    "conname": "commande_statut_check",
+    "def": "CHECK ((statut = ANY (ARRAY['en_attente'::text, 'confirmee'::text, 'en_preparation'::text, 'expediee'::text, 'livree'::text, 'annulee'::text])))",
+    "tbl": "commande"
+  },
+  {
+    "conname": "ligne_commande_commande_id_fkey",
+    "def": "FOREIGN KEY (commande_id) REFERENCES commande(id)",
+    "tbl": "ligne_commande"
+  },
+  {
+    "conname": "ligne_commande_pkey",
+    "def": "PRIMARY KEY (id)",
+    "tbl": "ligne_commande"
+  },
+  {
+    "conname": "ligne_commande_prix_unitaire_check",
+    "def": "CHECK ((prix_unitaire > (0)::numeric))",
+    "tbl": "ligne_commande"
+  },
+  {
+    "conname": "ligne_commande_produit_id_fkey",
+    "def": "FOREIGN KEY (produit_id) REFERENCES produit(id)",
+    "tbl": "ligne_commande"
+  },
+  {
+    "conname": "ligne_commande_quantite_check",
+    "def": "CHECK ((quantite > 0))",
+    "tbl": "ligne_commande"
+  },
+  {
+    "conname": "ligne_panier_panier_id_fkey",
+    "def": "FOREIGN KEY (panier_id) REFERENCES panier(id) ON DELETE CASCADE",
+    "tbl": "ligne_panier"
+  },
+  {
+    "conname": "ligne_panier_panier_id_produit_id_key",
+    "def": "UNIQUE (panier_id, produit_id)",
+    "tbl": "ligne_panier"
+  },
+  {
+    "conname": "ligne_panier_pkey",
+    "def": "PRIMARY KEY (id)",
+    "tbl": "ligne_panier"
+  },
+  {
+    "conname": "ligne_panier_produit_id_fkey",
+    "def": "FOREIGN KEY (produit_id) REFERENCES produit(id)",
+    "tbl": "ligne_panier"
+  },
+  {
+    "conname": "ligne_panier_quantite_check",
+    "def": "CHECK ((quantite > 0))",
+    "tbl": "ligne_panier"
+  },
+  {
+    "conname": "notification_pkey",
+    "def": "PRIMARY KEY (id)",
+    "tbl": "notification"
+  },
+  {
+    "conname": "notification_type_check",
+    "def": "CHECK ((type = ANY (ARRAY['nouvelle_commande'::text, 'statut_commande'::text, 'boutique_approuvee'::text, 'boutique_refusee'::text, 'demande_boutique'::text])))",
+    "tbl": "notification"
+  },
+  {
+    "conname": "notification_utilisateur_id_fkey",
+    "def": "FOREIGN KEY (utilisateur_id) REFERENCES profile(id)",
+    "tbl": "notification"
+  },
+  {
+    "conname": "panier_client_id_fkey",
+    "def": "FOREIGN KEY (client_id) REFERENCES profile(id)",
+    "tbl": "panier"
+  },
+  {
+    "conname": "panier_client_id_key",
+    "def": "UNIQUE (client_id)",
+    "tbl": "panier"
+  },
+  {
+    "conname": "panier_pkey",
+    "def": "PRIMARY KEY (id)",
+    "tbl": "panier"
+  },
+  {
+    "conname": "produit_boutique_id_fkey",
+    "def": "FOREIGN KEY (boutique_id) REFERENCES boutique(id)",
+    "tbl": "produit"
+  },
+  {
+    "conname": "produit_categorie_id_fkey",
+    "def": "FOREIGN KEY (categorie_id) REFERENCES categorie(id)",
+    "tbl": "produit"
+  },
+  {
+    "conname": "produit_pkey",
+    "def": "PRIMARY KEY (id)",
+    "tbl": "produit"
+  },
+  {
+    "conname": "produit_prix_check",
+    "def": "CHECK ((prix > (0)::numeric))",
+    "tbl": "produit"
+  },
+  {
+    "conname": "produit_stock_check",
+    "def": "CHECK ((stock >= 0))",
+    "tbl": "produit"
+  },
+  {
+    "conname": "check_role",
+    "def": "CHECK ((role = ANY (ARRAY['client'::text, 'artisan'::text, 'admin'::text])))",
+    "tbl": "profile"
+  },
+  {
+    "conname": "profile_id_fkey",
+    "def": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "tbl": "profile"
+  },
+  {
+    "conname": "profile_id_role_key",
+    "def": "UNIQUE (id, role)",
+    "tbl": "profile"
+  },
+  {
+    "conname": "profile_pkey",
+    "def": "PRIMARY KEY (id)",
+    "tbl": "profile"
+  }
+]

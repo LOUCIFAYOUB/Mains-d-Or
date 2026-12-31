@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:main_dor/data/service/address_service.dart';
+import 'package:main_dor/data/service/reviewed_contract.dart';
+import 'package:main_dor/data/repository/account_repository.dart';
 import 'package:main_dor/data/service/admin_service.dart';
 import 'package:main_dor/data/service/artisan_service.dart';
 import 'package:main_dor/data/service/cart_service.dart';
@@ -12,6 +14,7 @@ import 'package:main_dor/data/service/order_service.dart';
 import 'package:main_dor/data/service/review_service.dart';
 import 'package:main_dor/domain/model/address.dart';
 import 'package:main_dor/domain/model/marketplace_failure.dart';
+import 'package:main_dor/domain/model/marketplace_images.dart';
 import 'package:main_dor/domain/model/marketplace_order.dart';
 import 'package:main_dor/domain/model/profile.dart';
 import 'package:main_dor/data/service/profile_service.dart';
@@ -117,6 +120,97 @@ void main() {
     );
   });
   tearDown(() => client.dispose());
+
+  test(
+    'hosted capabilities require matching project and verified user',
+    () async {
+      await signIn();
+      expect(ReviewedContract.hosted(client, _uid).enabled, isEmpty);
+      await client.dispose();
+      client = SupabaseClient(
+        'https://cizvigmaxcycxqfdrcoi.supabase.co',
+        'mock',
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+        httpClient: MockClient(
+          (_) async => throw StateError('Unexpected network'),
+        ),
+      );
+      expect(ReviewedContract.hosted(client, _uid).enabled, isEmpty);
+      await signIn();
+      expect(ReviewedContract.hosted(client, null).enabled, isEmpty);
+      expect(ReviewedContract.hosted(client, 'other').enabled, isEmpty);
+      expect(
+        ReviewedContract.hosted(client, _uid).enabled,
+        containsAll(Capability.values),
+      );
+    },
+  );
+
+  test('account summary works before avatar rollout', () async {
+    await signIn();
+    respond = (request) => json(request, {
+      'id': _uid,
+      'nom': 'Buyer',
+      'created_at': _time,
+      'role': 'client',
+    });
+    final account = await AccountRepository(ReviewedContract(client)).read();
+    expect(account.profile.name, 'Buyer');
+    expect(account.avatar, isNull);
+    expect(requests.single.url.path, '/rest/v1/profile');
+  });
+
+  test('account repository cannot change sessions', () async {
+    final stale = AccountRepository(ReviewedContract(client));
+    await signIn();
+    await expectLater(
+      stale.read(),
+      throwsA(MarketplaceFailure.unauthenticated),
+    );
+    expect(requests, isEmpty);
+  });
+
+  test('reviewed operations default closed without HTTP', () async {
+    await signIn();
+    final service = ReviewedContract(client);
+    for (final call in <Future<dynamic> Function()>[
+      () => service.cancel(1),
+      () => service.rename('Customer'),
+      service.avatar,
+      () => service.changeAvatar(null),
+      () => service.changeCatalogueImage((
+        kind: ImageTargetKind.product,
+        id: 1,
+      ), null),
+    ]) {
+      await expectLater(call(), throwsA(MarketplaceFailure.contractRequired));
+    }
+    expect(requests, isEmpty);
+  });
+
+  test('verified RPCs submit only their contracted arguments', () async {
+    await signIn();
+    final service = ReviewedContract(client, {
+      Capability.name,
+      Capability.cancellation,
+    });
+    respond = (request) => json(request, null);
+    await service.rename(' Buyer ');
+    await service.cancel(14);
+    expect(requests.first.url.path, '/rest/v1/rpc/modifier_mon_nom');
+    expect(jsonDecode(requests.first.body), {'p_nom': 'Buyer'});
+    expect(requests.last.url.path, '/rest/v1/rpc/annuler_ma_commande');
+    expect(jsonDecode(requests.last.body), {'p_commande_id': 14});
+    await expectLater(
+      service.cancel(0),
+      throwsA(MarketplaceFailure.invalidInput),
+    );
+    await expectLater(
+      service.rename(' '),
+      throwsA(MarketplaceFailure.invalidInput),
+    );
+    expect(requests, hasLength(2));
+  });
 
   test(
     'guest protected cart, checkout and review mutations send no requests',

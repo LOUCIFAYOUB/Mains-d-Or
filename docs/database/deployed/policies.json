@@ -1,0 +1,392 @@
+[
+  {
+    "cmd": "INSERT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can create their own addresses",
+    "qual": null,
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "adresse",
+    "with_check": "((client_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = auth.uid()) AND (profile.role = 'client'::text)))))"
+  },
+  {
+    "cmd": "DELETE",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can delete their own addresses",
+    "qual": "(client_id = auth.uid())",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "adresse",
+    "with_check": null
+  },
+  {
+    "cmd": "UPDATE",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can update their own addresses",
+    "qual": "(client_id = auth.uid())",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "adresse",
+    "with_check": "(client_id = auth.uid())"
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can view their own addresses",
+    "qual": "(client_id = auth.uid())",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "adresse",
+    "with_check": null
+  },
+  {
+    "cmd": "INSERT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can create reviews for purchased products",
+    "qual": null,
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "avis",
+    "with_check": "((client_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = ( SELECT auth.uid() AS uid)) AND (profile.role = 'client'::text)))) AND client_a_achete_produit(client_id, produit_id))"
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Everyone can view reviews",
+    "qual": "true",
+    "roles": "{anon,authenticated}",
+    "schemaname": "public",
+    "tablename": "avis",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Admins can view all shops",
+    "qual": "(EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = auth.uid()) AND (profile.role = 'admin'::text))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "boutique",
+    "with_check": null
+  },
+  {
+    "cmd": "INSERT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Artisans can create their own shop",
+    "qual": null,
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "boutique",
+    "with_check": "((auth.uid() = artisan_id) AND (statut = 'en_attente'::text) AND (EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = auth.uid()) AND (profile.role = 'artisan'::text)))))"
+  },
+  {
+    "cmd": "UPDATE",
+    "permissive": "PERMISSIVE",
+    "policyname": "Artisans can update their own shop",
+    "qual": "((auth.uid() = artisan_id) AND (EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = auth.uid()) AND (profile.role = 'artisan'::text)))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "boutique",
+    "with_check": "(auth.uid() = artisan_id)"
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Artisans can view their own shop",
+    "qual": "(auth.uid() = artisan_id)",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "boutique",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Everyone can view approved shops",
+    "qual": "(statut = 'approuvee'::text)",
+    "roles": "{anon,authenticated}",
+    "schemaname": "public",
+    "tablename": "boutique",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Everyone can view categories",
+    "qual": "true",
+    "roles": "{anon,authenticated}",
+    "schemaname": "public",
+    "tablename": "categorie",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Admins can view all orders",
+    "qual": "(EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = auth.uid()) AND (profile.role = 'admin'::text))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "commande",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Artisans can view their shop orders",
+    "qual": "(EXISTS ( SELECT 1\n   FROM boutique b\n  WHERE ((b.id = commande.boutique_id) AND (b.artisan_id = auth.uid()))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "commande",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can view their own orders",
+    "qual": "(client_id = auth.uid())",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "commande",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Admins can view all order items",
+    "qual": "(EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = auth.uid()) AND (profile.role = 'admin'::text))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "ligne_commande",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Artisans can view their shop order items",
+    "qual": "(EXISTS ( SELECT 1\n   FROM (commande c\n     JOIN boutique b ON ((b.id = c.boutique_id)))\n  WHERE ((c.id = ligne_commande.commande_id) AND (b.artisan_id = auth.uid()))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "ligne_commande",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can view their order items",
+    "qual": "(EXISTS ( SELECT 1\n   FROM commande c\n  WHERE ((c.id = ligne_commande.commande_id) AND (c.client_id = auth.uid()))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "ligne_commande",
+    "with_check": null
+  },
+  {
+    "cmd": "INSERT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can add cart items",
+    "qual": null,
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "ligne_panier",
+    "with_check": "((EXISTS ( SELECT 1\n   FROM panier\n  WHERE ((panier.id = ligne_panier.panier_id) AND (panier.client_id = auth.uid())))) AND (EXISTS ( SELECT 1\n   FROM (produit p\n     JOIN boutique b ON ((b.id = p.boutique_id)))\n  WHERE ((p.id = ligne_panier.produit_id) AND (b.statut = 'approuvee'::text) AND (p.stock >= ligne_panier.quantite)))))"
+  },
+  {
+    "cmd": "DELETE",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can delete cart items",
+    "qual": "(EXISTS ( SELECT 1\n   FROM panier\n  WHERE ((panier.id = ligne_panier.panier_id) AND (panier.client_id = auth.uid()))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "ligne_panier",
+    "with_check": null
+  },
+  {
+    "cmd": "UPDATE",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can update cart items",
+    "qual": "(EXISTS ( SELECT 1\n   FROM panier\n  WHERE ((panier.id = ligne_panier.panier_id) AND (panier.client_id = auth.uid()))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "ligne_panier",
+    "with_check": "((EXISTS ( SELECT 1\n   FROM panier\n  WHERE ((panier.id = ligne_panier.panier_id) AND (panier.client_id = auth.uid())))) AND (EXISTS ( SELECT 1\n   FROM (produit p\n     JOIN boutique b ON ((b.id = p.boutique_id)))\n  WHERE ((p.id = ligne_panier.produit_id) AND (b.statut = 'approuvee'::text) AND (p.stock >= ligne_panier.quantite)))))"
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can view their cart items",
+    "qual": "(EXISTS ( SELECT 1\n   FROM panier\n  WHERE ((panier.id = ligne_panier.panier_id) AND (panier.client_id = auth.uid()))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "ligne_panier",
+    "with_check": null
+  },
+  {
+    "cmd": "UPDATE",
+    "permissive": "PERMISSIVE",
+    "policyname": "Users can mark notifications as read",
+    "qual": "(utilisateur_id = ( SELECT auth.uid() AS uid))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "notification",
+    "with_check": "(utilisateur_id = ( SELECT auth.uid() AS uid))"
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Users can view their notifications",
+    "qual": "(utilisateur_id = ( SELECT auth.uid() AS uid))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "notification",
+    "with_check": null
+  },
+  {
+    "cmd": "ALL",
+    "permissive": "PERMISSIVE",
+    "policyname": "avatar_owner",
+    "qual": "((bucket_id = 'avatars'::text) AND (split_part(name, '/'::text, 1) = (auth.uid())::text))",
+    "roles": "{authenticated}",
+    "schemaname": "storage",
+    "tablename": "objects",
+    "with_check": "((bucket_id = 'avatars'::text) AND (split_part(name, '/'::text, 1) = (auth.uid())::text) AND (name ~ '^[0-9a-f-]+/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.(jpg|jpeg|png|webp)$'::text))"
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "main_dor_admin_images_moderation",
+    "qual": "((bucket_id = 'images-boutiques'::text) AND (EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = ( SELECT auth.uid() AS uid)) AND (profile.role = 'admin'::text)))))",
+    "roles": "{authenticated}",
+    "schemaname": "storage",
+    "tablename": "objects",
+    "with_check": null
+  },
+  {
+    "cmd": "ALL",
+    "permissive": "PERMISSIVE",
+    "policyname": "main_dor_artisan_images_boutiques",
+    "qual": "((bucket_id = 'images-boutiques'::text) AND (name ~ '^[1-9][0-9]*/(logo|couverture)/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.(jpg|jpeg|png|webp)$'::text) AND (EXISTS ( SELECT 1\n   FROM (boutique b\n     JOIN profile p ON ((p.id = b.artisan_id)))\n  WHERE (((b.id)::text = split_part(objects.name, '/'::text, 1)) AND (b.artisan_id = ( SELECT auth.uid() AS uid)) AND (p.role = 'artisan'::text)))))",
+    "roles": "{authenticated}",
+    "schemaname": "storage",
+    "tablename": "objects",
+    "with_check": null
+  },
+  {
+    "cmd": "ALL",
+    "permissive": "PERMISSIVE",
+    "policyname": "main_dor_artisan_images_produits",
+    "qual": "((bucket_id = 'images-produits'::text) AND (name ~ '^[1-9][0-9]*/[1-9][0-9]*/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.(jpg|jpeg|png|webp)$'::text) AND (EXISTS ( SELECT 1\n   FROM ((produit pr\n     JOIN boutique b ON ((b.id = pr.boutique_id)))\n     JOIN profile p ON ((p.id = b.artisan_id)))\n  WHERE (((b.id)::text = split_part(objects.name, '/'::text, 1)) AND ((pr.id)::text = split_part(objects.name, '/'::text, 2)) AND (b.artisan_id = ( SELECT auth.uid() AS uid)) AND (p.role = 'artisan'::text) AND (b.statut = 'approuvee'::text)))))",
+    "roles": "{authenticated}",
+    "schemaname": "storage",
+    "tablename": "objects",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "main_dor_catalogue_boutiques",
+    "qual": "((bucket_id = 'images-boutiques'::text) AND (name ~ '^[1-9][0-9]*/(logo|couverture)/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.(jpg|jpeg|png|webp)$'::text) AND (EXISTS ( SELECT\n   FROM boutique b\n  WHERE ((b.statut = 'approuvee'::text) AND ((b.id)::text = split_part(objects.name, '/'::text, 1)) AND (objects.name =\n        CASE\n            WHEN (split_part(objects.name, '/'::text, 2) = 'logo'::text) THEN b.logo_url\n            ELSE b.image_url\n        END)))))",
+    "roles": "{anon,authenticated}",
+    "schemaname": "storage",
+    "tablename": "objects",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "main_dor_catalogue_produits",
+    "qual": "((bucket_id = 'images-produits'::text) AND (name ~ '^[1-9][0-9]*/[1-9][0-9]*/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.(jpg|jpeg|png|webp)$'::text) AND (EXISTS ( SELECT\n   FROM (produit p\n     JOIN boutique b ON ((b.id = p.boutique_id)))\n  WHERE (p.actif AND (b.statut = 'approuvee'::text) AND (p.image_url = objects.name) AND ((b.id)::text = split_part(objects.name, '/'::text, 1)) AND ((p.id)::text = split_part(objects.name, '/'::text, 2))))))",
+    "roles": "{anon,authenticated}",
+    "schemaname": "storage",
+    "tablename": "objects",
+    "with_check": null
+  },
+  {
+    "cmd": "INSERT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can create their own cart",
+    "qual": null,
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "panier",
+    "with_check": "((client_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = auth.uid()) AND (profile.role = 'client'::text)))))"
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Clients can view their own cart",
+    "qual": "(client_id = auth.uid())",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "panier",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Admins can view all products",
+    "qual": "(EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = auth.uid()) AND (profile.role = 'admin'::text))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "produit",
+    "with_check": null
+  },
+  {
+    "cmd": "INSERT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Artisans can create their own products",
+    "qual": null,
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "produit",
+    "with_check": "((EXISTS ( SELECT 1\n   FROM boutique b\n  WHERE ((b.id = produit.boutique_id) AND (b.artisan_id = auth.uid()) AND (b.statut = 'approuvee'::text)))) AND (EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = auth.uid()) AND (profile.role = 'artisan'::text)))))"
+  },
+  {
+    "cmd": "UPDATE",
+    "permissive": "PERMISSIVE",
+    "policyname": "Artisans can update their own products",
+    "qual": "((EXISTS ( SELECT 1\n   FROM boutique b\n  WHERE ((b.id = produit.boutique_id) AND (b.artisan_id = auth.uid())))) AND (EXISTS ( SELECT 1\n   FROM profile\n  WHERE ((profile.id = auth.uid()) AND (profile.role = 'artisan'::text)))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "produit",
+    "with_check": "(EXISTS ( SELECT 1\n   FROM boutique b\n  WHERE ((b.id = produit.boutique_id) AND (b.artisan_id = auth.uid()) AND (b.statut = 'approuvee'::text))))"
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Artisans can view their own products",
+    "qual": "(EXISTS ( SELECT 1\n   FROM boutique b\n  WHERE ((b.id = produit.boutique_id) AND (b.artisan_id = auth.uid()))))",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "produit",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Everyone can view approved shop products",
+    "qual": "((actif IS TRUE) AND (EXISTS ( SELECT\n   FROM boutique b\n  WHERE ((b.id = produit.boutique_id) AND (b.statut = 'approuvee'::text)))))",
+    "roles": "{anon,authenticated}",
+    "schemaname": "public",
+    "tablename": "produit",
+    "with_check": null
+  },
+  {
+    "cmd": "SELECT",
+    "permissive": "PERMISSIVE",
+    "policyname": "Users can view their own profile",
+    "qual": "(auth.uid() = id)",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "profile",
+    "with_check": null
+  },
+  {
+    "cmd": "UPDATE",
+    "permissive": "PERMISSIVE",
+    "policyname": "avatar_self",
+    "qual": "(id = auth.uid())",
+    "roles": "{authenticated}",
+    "schemaname": "public",
+    "tablename": "profile",
+    "with_check": "(id = auth.uid())"
+  }
+]

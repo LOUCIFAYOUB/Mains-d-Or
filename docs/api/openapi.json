@@ -1,9 +1,43 @@
 {
+  "x-exam-contract": {
+    "status": "Deployed and verified on 2026-12-31",
+    "profile": {
+      "avatar_path": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Own private avatars object path only"
+      }
+    },
+    "storage": {
+      "avatars": "<uid>/<uuid>.<ext>",
+      "images-produits": "<boutique>/<product>/<uuid>.<ext>",
+      "images-boutiques": "<boutique>/{logo|couverture}/<uuid>.<ext>",
+      "limitBytes": 5242880,
+      "mimeTypes": [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ],
+      "upload": "POST /storage/v1/object/{bucket}/{path}",
+      "sign": "POST /storage/v1/object/sign/{bucket}/{path}",
+      "expiresIn": 300,
+      "remove": "DELETE /storage/v1/object/{bucket}"
+    },
+    "availability": {
+      "route": "PATCH /rest/v1/produit?id=eq.{id}&boutique_id=eq.{shop}",
+      "body": {
+        "actif": false
+      },
+      "history": "retain"
+    }
+  },
   "openapi": "3.1.0",
   "info": {
     "title": "Main d'Or API",
-    "version": "1.0.0",
-    "description": "Application contract based on the Supabase metadata snapshot. Supabase Auth and the PostgREST Data API are platform-generated. The seven RPCs are database application functions. Conditional grants, Storage and proposals are documented separately. Collection read examples use arrays and their selected projections. Field schemas describe complete rows unless a projection is explicitly documented.\n\nGuest access is the launch default. Use the project publishable key only for public catalogue reads. Guest browsing creates no Auth account. Protected actions require a verified session and profile; a pending destination never replays a mutation."
+    "version": "2026.12.31",
+    "description": "Hosted Main d?Or contract. Ten authenticated RPCs. Storage paths and upload limits appear in x-exam-contract. Always apply ownership and visibility policies."
   },
   "servers": [
     {
@@ -4285,6 +4319,134 @@
           "NotificationService"
         ]
       }
+    },
+    "/rest/v1/rpc/devenir_artisan": {
+      "post": {
+        "x-status": "deployed",
+        "description": "Authenticated user only. Returns void.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "400": {
+            "description": "Input or business rule rejected"
+          }
+        },
+        "operationId": "rpc_devenir_artisan",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-request-variants": []
+      }
+    },
+    "/rest/v1/rpc/modifier_mon_nom": {
+      "post": {
+        "x-status": "deployed",
+        "description": "Authenticated user only. Returns void.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "p_nom": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "p_nom"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "400": {
+            "description": "Input or business rule rejected"
+          }
+        },
+        "operationId": "rpc_modifier_mon_nom",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-request-variants": []
+      }
+    },
+    "/rest/v1/rpc/annuler_ma_commande": {
+      "post": {
+        "x-status": "deployed",
+        "description": "Authenticated user only. Returns void.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "p_commande_id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "p_commande_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "400": {
+            "description": "Input or business rule rejected"
+          }
+        },
+        "operationId": "rpc_annuler_ma_commande",
+        "security": [
+          {
+            "publishableKey": [],
+            "userJwt": []
+          }
+        ],
+        "x-request-variants": []
+      }
     }
   },
   "components": {
@@ -4474,6 +4636,10 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "required_role": {
+            "type": "string",
+            "readOnly": true
           }
         },
         "required": [
@@ -4486,7 +4652,8 @@
           "image_url",
           "statut",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "required_role"
         ]
       },
       "categorie": {
@@ -4999,13 +5166,12 @@
             "type": "string"
           },
           "role": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "type": "string"
+          },
+          "avatar_path": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
@@ -5013,7 +5179,8 @@
           "id",
           "created_at",
           "nom",
-          "role"
+          "role",
+          "avatar_path"
         ]
       },
       "AuthUser": {

@@ -1,0 +1,41 @@
+[
+  {
+    "def": "CREATE TRIGGER adresse_updated_at BEFORE UPDATE ON public.adresse FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+    "def": "CREATE TRIGGER avis_updated_at BEFORE UPDATE ON public.avis FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+    "def": "CREATE TRIGGER boutique_updated_at BEFORE UPDATE ON public.boutique FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+    "def": "CREATE TRIGGER commande_updated_at BEFORE UPDATE ON public.commande FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+    "def": "CREATE TRIGGER ligne_panier_updated_at BEFORE UPDATE ON public.ligne_panier FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+    "def": "CREATE TRIGGER notification_demande_boutique AFTER INSERT ON public.boutique FOR EACH ROW EXECUTE FUNCTION notifier_demande_boutique()"
+  },
+  {
+    "def": "CREATE TRIGGER notification_nouvelle_commande AFTER INSERT ON public.commande FOR EACH ROW EXECUTE FUNCTION notifier_nouvelle_commande()"
+  },
+  {
+    "def": "CREATE TRIGGER notification_statut_boutique AFTER UPDATE OF statut ON public.boutique FOR EACH ROW EXECUTE FUNCTION notifier_statut_boutique()"
+  },
+  {
+    "def": "CREATE TRIGGER notification_statut_commande AFTER UPDATE OF statut ON public.commande FOR EACH ROW EXECUTE FUNCTION notifier_statut_commande()"
+  },
+  {
+    "def": "CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION handle_new_user()"
+  },
+  {
+    "def": "CREATE TRIGGER panier_updated_at BEFORE UPDATE ON public.panier FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+    "def": "CREATE TRIGGER produit_updated_at BEFORE UPDATE ON public.produit FOR EACH ROW EXECUTE FUNCTION update_updated_at()"
+  },
+  {
+    "def": "CREATE TRIGGER restauration_stock_annulation AFTER UPDATE OF statut ON public.commande FOR EACH ROW EXECUTE FUNCTION restaurer_stock_commande_annulee()"
+  }
+]

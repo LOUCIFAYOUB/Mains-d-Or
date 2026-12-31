@@ -8,13 +8,19 @@ class ImageService implements MarketplaceImages {
   ImageService(
     this.sign, {
     this.writer,
+    this.localExam = false,
     this.currentUser,
     DateTime Function()? now,
   }) : now = now ?? DateTime.now;
-  factory ImageService.public(SupabaseClient client) => ImageService(
+  factory ImageService.public(
+    SupabaseClient client, {
+    bool localExam = false,
+  }) => ImageService(
     (bucket, path, seconds) =>
         client.storage.from(bucket).createSignedUrl(path, seconds),
+    localExam: localExam,
   );
+  final bool localExam;
   final Future<String> Function(String, String, int) sign;
   final DateTime Function() now;
   final ImageWriter? writer;
@@ -39,7 +45,12 @@ class ImageService implements MarketplaceImages {
       _cache.remove(key);
       final uri = Uri.parse(await sign(bucket, path, 300));
       final refresh = start.add(const Duration(seconds: 270));
-      if (uri.scheme != 'https' ||
+      final local =
+          localExam &&
+          uri.scheme == 'http' &&
+          uri.host == '127.0.0.1' &&
+          uri.port == 54321;
+      if ((!local && uri.scheme != 'https') ||
           uri.host.isEmpty ||
           uri.userInfo.isNotEmpty ||
           !now().isBefore(refresh)) {

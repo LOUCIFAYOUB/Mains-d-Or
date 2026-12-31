@@ -6,6 +6,7 @@ import '../../data/service/cart_service.dart';
 import '../../data/service/notification_service.dart';
 import '../../data/service/order_service.dart';
 import '../../data/service/review_service.dart';
+import '../../data/service/reviewed_contract.dart';
 import '../../domain/model/address.dart';
 import '../../domain/model/boutique.dart';
 import '../../domain/model/cart.dart';
@@ -131,6 +132,17 @@ class OrderDetailsCubit extends MarketplaceCubit<OrderDetails?> {
   ) : super(reader, auth: auth);
   final OrderService _service;
   final UserRole _role;
+
+  Future<void> cancelPending(ReviewedContract contract) => submit(() async {
+    if (_role != UserRole.client) throw MarketplaceFailure.forbidden;
+    final order = state.data?.order;
+    if (order == null) throw MarketplaceFailure.missing;
+    if (order.clientId != contract.account) throw MarketplaceFailure.forbidden;
+    if (order.status != OrderStatus.pending) {
+      throw MarketplaceFailure.invalidTransition;
+    }
+    await contract.cancel(order.id);
+  });
 
   Future<void> changeStatus(OrderStatus next) => submit(() async {
     if (_role == UserRole.client) throw MarketplaceFailure.forbidden;

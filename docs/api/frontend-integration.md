@@ -1,5 +1,7 @@
 # Flutter API integration
 
+**Hosted release, 31 December 2026.** Follow the [current contract and integration guide](hosted.md) for session gates, RPCs, private media and live test coverage. Older availability notes below describe earlier snapshots.
+
 ## Existing app services
 
 Use the single injected Supabase client. Screens consume Cubits, with Supabase access inside services. The current anonymous catalogue reads require only the project publishable key. Signed-in feature requests let the Supabase SDK attach the current user’s access token. Supabase enforces ownership and roles on the server.
@@ -106,3 +108,10 @@ Use MarketplaceNavigation.request and resume for protected destinations. Return 
 Keep CartCubit, client OrderHistoryCubit and CheckoutCubit together for the account lifetime. A successful empty read yields Cart.empty with null ID and timestamps. Call add normally. During uncertain checkout show order history, disable submission while needsRecovery is true and call recover() on explicit review. Both reads must succeed. Require a separate deliberate checkout tap. This in-memory lock cannot guarantee idempotency across app restarts. Reload both views when restoring an interrupted session.
 
 Conditional edit flags stay false in production. Bind isSubmitting, failure, mutationCompleted and refreshed data separately. A committed write followed by a failed read calls for refresh only.
+## Exam build · session wiring
+
+Use one ReviewedContract per authenticated session. Default to an empty capability set. Inject AccountRepository into AccountCubit, refresh it on screen entry and recreate it on account or role changes. Call rename, replaceAvatar or clearAvatar through the Cubit. Keep signed URLs in memory only and refresh before expiry. Check mutationCompleted before retrying a failed refresh.
+
+OrderDetailsCubit.cancelPending accepts that session's contract. Show it only to the owning buyer for a pending order. Refresh order history, product availability and notifications after success. Keep the existing staff status controls. ConversionCubit requires explicit confirmation and a profile refresh. Use the existing session-free ImageService for visitors. Never cache private avatar URLs there.
+
+Enable edits and conversion after proving direct column grants and RPC access. Name requires 001, cancellation requires 002 and media requires 003 plus real Storage tests. Product deactivation preserves order lines. Use one primary product image until gallery semantics are approved. Dashboard order count and low-stock results do not represent delivered revenue.

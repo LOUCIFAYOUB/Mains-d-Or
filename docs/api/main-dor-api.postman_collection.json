@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Main d'Or - API Validation",
-    "description": "Marketplace API contract and isolated security tests. The default run sends only public catalogue reads. See docs/api/README.md for input, fixture and mode requirements.\n\nGuest access is the launch default. Use the project publishable key only for public catalogue reads. Guest browsing creates no Auth account. Protected actions require a verified session and profile; a pending destination never replays a mutation. Artisan conversion and private Storage signing are not enabled pending verified contracts.",
+    "description": "Hosted release 2026-12-31. Public reads by default. Use the separate hosted collection for explicit single-operation tests on disposable fixtures. See hosted.md.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {

@@ -1,0 +1,832 @@
+[
+  {
+    "col": "id",
+    "def": null,
+    "forced": false,
+    "ident": "a",
+    "nn": true,
+    "rls": true,
+    "tbl": "adresse",
+    "typ": "bigint"
+  },
+  {
+    "col": "client_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "adresse",
+    "typ": "uuid"
+  },
+  {
+    "col": "libelle",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "adresse",
+    "typ": "text"
+  },
+  {
+    "col": "nom_destinataire",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "adresse",
+    "typ": "text"
+  },
+  {
+    "col": "rue",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "adresse",
+    "typ": "text"
+  },
+  {
+    "col": "ville",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "adresse",
+    "typ": "text"
+  },
+  {
+    "col": "code_postal",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "adresse",
+    "typ": "text"
+  },
+  {
+    "col": "pays",
+    "def": "'Maroc'::text",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "adresse",
+    "typ": "text"
+  },
+  {
+    "col": "telephone",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "adresse",
+    "typ": "text"
+  },
+  {
+    "col": "created_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "adresse",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "updated_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "adresse",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "id",
+    "def": null,
+    "forced": false,
+    "ident": "a",
+    "nn": true,
+    "rls": true,
+    "tbl": "avis",
+    "typ": "bigint"
+  },
+  {
+    "col": "client_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "avis",
+    "typ": "uuid"
+  },
+  {
+    "col": "produit_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "avis",
+    "typ": "bigint"
+  },
+  {
+    "col": "note",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "avis",
+    "typ": "integer"
+  },
+  {
+    "col": "commentaire",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "avis",
+    "typ": "text"
+  },
+  {
+    "col": "created_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "avis",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "updated_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "avis",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "id",
+    "def": null,
+    "forced": false,
+    "ident": "a",
+    "nn": true,
+    "rls": true,
+    "tbl": "boutique",
+    "typ": "bigint"
+  },
+  {
+    "col": "artisan_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "boutique",
+    "typ": "uuid"
+  },
+  {
+    "col": "nom",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "boutique",
+    "typ": "text"
+  },
+  {
+    "col": "description",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "boutique",
+    "typ": "text"
+  },
+  {
+    "col": "ville",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "boutique",
+    "typ": "text"
+  },
+  {
+    "col": "logo_url",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "boutique",
+    "typ": "text"
+  },
+  {
+    "col": "image_url",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "boutique",
+    "typ": "text"
+  },
+  {
+    "col": "statut",
+    "def": "'en_attente'::text",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "boutique",
+    "typ": "text"
+  },
+  {
+    "col": "created_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "boutique",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "updated_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "boutique",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "required_role",
+    "def": "'artisan'::text",
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "boutique",
+    "typ": "text"
+  },
+  {
+    "col": "id",
+    "def": null,
+    "forced": false,
+    "ident": "a",
+    "nn": true,
+    "rls": true,
+    "tbl": "categorie",
+    "typ": "bigint"
+  },
+  {
+    "col": "nom",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "categorie",
+    "typ": "text"
+  },
+  {
+    "col": "description",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "categorie",
+    "typ": "text"
+  },
+  {
+    "col": "image_url",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "categorie",
+    "typ": "text"
+  },
+  {
+    "col": "created_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "categorie",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "id",
+    "def": null,
+    "forced": false,
+    "ident": "a",
+    "nn": true,
+    "rls": true,
+    "tbl": "commande",
+    "typ": "bigint"
+  },
+  {
+    "col": "client_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "commande",
+    "typ": "uuid"
+  },
+  {
+    "col": "boutique_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "commande",
+    "typ": "bigint"
+  },
+  {
+    "col": "montant_total",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "commande",
+    "typ": "numeric(12,2)"
+  },
+  {
+    "col": "statut",
+    "def": "'en_attente'::text",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "commande",
+    "typ": "text"
+  },
+  {
+    "col": "adresse_livraison",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "commande",
+    "typ": "jsonb"
+  },
+  {
+    "col": "created_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "commande",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "updated_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "commande",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "id",
+    "def": null,
+    "forced": false,
+    "ident": "a",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_commande",
+    "typ": "bigint"
+  },
+  {
+    "col": "commande_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_commande",
+    "typ": "bigint"
+  },
+  {
+    "col": "produit_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_commande",
+    "typ": "bigint"
+  },
+  {
+    "col": "nom_produit",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_commande",
+    "typ": "text"
+  },
+  {
+    "col": "quantite",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_commande",
+    "typ": "integer"
+  },
+  {
+    "col": "prix_unitaire",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_commande",
+    "typ": "numeric(10,2)"
+  },
+  {
+    "col": "created_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_commande",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "id",
+    "def": null,
+    "forced": false,
+    "ident": "a",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_panier",
+    "typ": "bigint"
+  },
+  {
+    "col": "panier_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_panier",
+    "typ": "bigint"
+  },
+  {
+    "col": "produit_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_panier",
+    "typ": "bigint"
+  },
+  {
+    "col": "quantite",
+    "def": "1",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_panier",
+    "typ": "integer"
+  },
+  {
+    "col": "created_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_panier",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "updated_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "ligne_panier",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "id",
+    "def": null,
+    "forced": false,
+    "ident": "a",
+    "nn": true,
+    "rls": true,
+    "tbl": "notification",
+    "typ": "bigint"
+  },
+  {
+    "col": "utilisateur_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "notification",
+    "typ": "uuid"
+  },
+  {
+    "col": "titre",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "notification",
+    "typ": "text"
+  },
+  {
+    "col": "message",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "notification",
+    "typ": "text"
+  },
+  {
+    "col": "type",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "notification",
+    "typ": "text"
+  },
+  {
+    "col": "reference_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "notification",
+    "typ": "bigint"
+  },
+  {
+    "col": "est_lue",
+    "def": "false",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "notification",
+    "typ": "boolean"
+  },
+  {
+    "col": "created_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "notification",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "id",
+    "def": null,
+    "forced": false,
+    "ident": "a",
+    "nn": true,
+    "rls": true,
+    "tbl": "panier",
+    "typ": "bigint"
+  },
+  {
+    "col": "client_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "panier",
+    "typ": "uuid"
+  },
+  {
+    "col": "created_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "panier",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "updated_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "panier",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "id",
+    "def": null,
+    "forced": false,
+    "ident": "d",
+    "nn": true,
+    "rls": true,
+    "tbl": "produit",
+    "typ": "bigint"
+  },
+  {
+    "col": "boutique_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "produit",
+    "typ": "bigint"
+  },
+  {
+    "col": "categorie_id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "produit",
+    "typ": "bigint"
+  },
+  {
+    "col": "nom",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "produit",
+    "typ": "text"
+  },
+  {
+    "col": "description",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "produit",
+    "typ": "text"
+  },
+  {
+    "col": "prix",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "produit",
+    "typ": "numeric(10,2)"
+  },
+  {
+    "col": "stock",
+    "def": "0",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "produit",
+    "typ": "integer"
+  },
+  {
+    "col": "image_url",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "produit",
+    "typ": "text"
+  },
+  {
+    "col": "created_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "produit",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "actif",
+    "def": "true",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "produit",
+    "typ": "boolean"
+  },
+  {
+    "col": "updated_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "produit",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "id",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "profile",
+    "typ": "uuid"
+  },
+  {
+    "col": "created_at",
+    "def": "now()",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "profile",
+    "typ": "timestamp with time zone"
+  },
+  {
+    "col": "nom",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "profile",
+    "typ": "text"
+  },
+  {
+    "col": "role",
+    "def": "'client'::text",
+    "forced": false,
+    "ident": "",
+    "nn": true,
+    "rls": true,
+    "tbl": "profile",
+    "typ": "text"
+  },
+  {
+    "col": "avatar_path",
+    "def": null,
+    "forced": false,
+    "ident": "",
+    "nn": false,
+    "rls": true,
+    "tbl": "profile",
+    "typ": "text"
+  }
+]

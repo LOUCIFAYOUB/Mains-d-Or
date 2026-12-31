@@ -1,5 +1,8 @@
 # Main d’Or API
 
+**Hosted release, 31 December 2026.** Follow the [current contract and integration guide](hosted.md) for session gates, RPCs, private media and live test coverage. Older availability notes below describe earlier snapshots.
+
+
 Main d’Or uses Supabase Auth for credentials and sessions, PostgREST for relational data, and seven PostgreSQL RPCs for marketplace operations. The collection uses the same publishable project key and user JWTs as an app client. A separate backend framework is unnecessary for the approved operations.
 
 - [Endpoint reference](endpoints.md) lists each request, caller, filters, body and expected response. [OpenAPI](openapi.json) describes the supported HTTP surface and row schemas.

@@ -61,7 +61,8 @@ for key, value in values.items():
     if re.search(r"password|token|key|_email$|_url$", key):
         check(value == "", f"Sensitive input has a default value: {key}")
 
-column_rows = rows("database_columns.csv")
+column_rows = [{"table_name": r["tbl"], "column_name": r["col"]}
+               for r in read_json("../database/deployed/columns.json")]
 table_columns = {}
 for row in column_rows:
     table_columns.setdefault(row["table_name"], set()).add(row["column_name"])
@@ -70,10 +71,13 @@ for table, columns in table_columns.items():
     check(set(schema["required"]) == columns, f"OpenAPI required columns differ for {table}")
     check(columns.issubset(schema["properties"]), f"Missing OpenAPI column for {table}")
 
-function_rows = rows("database_function_permissions.csv")
-functions = {row["function_name"] for row in function_rows
-             if row["authenticated_can_execute"].lower() == "true"
-             and row["anon_can_execute"].lower() == "false"}
+function_rows = read_json("../database/deployed/functions.json")
+functions = {r["proname"] for r in function_rows if "authenticated=X/" in (r["acl"] or "")
+             and "anon=X/" not in r["acl"] and not re.search(r"[{,]=X/", r["acl"])}
+hosted = read_json("hosted.postman_collection.json")["item"]
+check({i["name"] for i in hosted} == {"modifier_mon_nom", "annuler_ma_commande", "devenir_artisan"}, "Missing hosted RPC")
+for item in hosted:
+    check(item["name"] in functions and "skipRequest" in str(item["event"]), "Unsafe hosted RPC")
 spec_rpcs = {path.split("/")[-1] for path in openapi["paths"] if path.startswith("/rest/v1/rpc/")}
 check(functions == spec_rpcs, "OpenAPI RPC set differs from exported application grants")
 operation_ids = set()
@@ -98,8 +102,9 @@ for node in walk_json(openapi):
             check(segment in target, f"Unresolved reference {node['$ref']}")
             target = target[segment]
 
-permissions = {(r["table_name"], r["grantee"], r["privilege_type"])
-               for r in rows("database_permissions.csv")}
+permissions = {(r["tbl"], r["grantee"], privilege)
+               for r in read_json("../database/deployed/grants.json")
+               for privilege in r["priv"].split(",")}
 db_methods = {"GET": "SELECT", "POST": "INSERT", "PATCH": "UPDATE", "DELETE": "DELETE"}
 for group in folders:
     for subgroup in group["item"]:
@@ -129,7 +134,7 @@ for group in folders:
                 check((table, role, db_methods[method]) in permissions, f"Missing exported table grant: {name}")
 
 for method, path in operation_pairs:
-    check('devenir_artisan' not in path and not path.startswith('/storage/'),
+    check(not path.startswith('/storage/'),
           f'Unverified operation in OpenAPI: {method} {path}')
 for item in requests:
     raw = item['request']['url']['raw']
